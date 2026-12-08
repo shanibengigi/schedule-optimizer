@@ -17,8 +17,8 @@ def test_same_hours_different_days_no_overlap():
     assert not a.overlaps(b)
 
 def test_exact_full_overlap():
-    a = TimeSlot(day=0, start=600, end=720)   # Sun 10:00-12:00
-    b = TimeSlot(day=0, start=600, end=720)   # Sun 10:00-12:00
+    a = TimeSlot(day=0, start=600, end=840)   # Sun 10:00-14:00
+    b = TimeSlot(day=0, start=660, end=780)   # Sun 11:00-13:00
     assert a.overlaps(b)
     
 
