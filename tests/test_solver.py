@@ -1,5 +1,5 @@
-from engine.model import TimeSlot, Option
-from engine.solver import options_conflict
+from engine.model import TimeSlot, Option, Choice
+from engine.solver import options_conflict, solve
 
 def test_overlap():
     infi1 = Option(id="infi-tirgul-1", slots=(
@@ -20,4 +20,26 @@ def test_no_overlap():
     ))
     assert not options_conflict(infi2, linear1)
 
+def test_solve_finds_schedule_with_backtracking():
+    a = Option(id="infi-A", slots=(TimeSlot(day=0, start=600, end=720),))   # Sun 10-12
+    b = Option(id="infi-B", slots=(TimeSlot(day=2, start=840, end=960),))   # Tue 14-16
+    c = Option(id="linear-C", slots=(TimeSlot(day=0, start=660, end=780),)) # Sun 11-13
+    d = Option(id="logic-D", slots=(TimeSlot(day=2, start=900, end=1020),)) # Tue 15-17
+    e = Option(id="logic-E", slots=(TimeSlot(day=1, start=540, end=660),))  # Mon 9-11
 
+    infi = Choice(id="infi", options=(a, b))
+    linear = Choice(id="linear", options=(c,))
+    logic = Choice(id="logic", options=(d, e))
+
+    result = solve([infi, linear, logic], [], 0)
+    assert result == [b, c, e]
+
+def test_solve_returns_none_when_impossible():
+    x = Option(id="infi-A", slots=(TimeSlot(day=0, start=600, end=720),))
+    y = Option(id="linear-A", slots=(TimeSlot(day=0, start=600, end=720),))
+
+    infi = Choice(id="infi", options=(x,))
+    linear = Choice(id="linear", options=(y,))
+
+    result = solve([infi, linear], [], 0)
+    assert result is None

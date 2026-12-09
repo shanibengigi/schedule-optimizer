@@ -11,3 +11,23 @@ def options_conflict(a: Option, b: Option) -> bool:
 
 
 
+def solve(list_of_choices, last_options, mone):
+    if mone == len(list_of_choices):
+        return list(last_options)
+
+    current = list_of_choices[mone]
+    for option in current.options:
+        has_conflict = False
+        for last_option in last_options:
+            if options_conflict(last_option, option):
+                has_conflict = True
+        if has_conflict:
+            continue   
+        last_options.append(option)
+        result = solve(list_of_choices, last_options, mone + 1)
+        if result is not None:
+            return result   
+        last_options.pop()  
+    return None   
+
+

@@ -26,3 +26,6 @@ class Choice:
     """Something we must pick exactly one option for, e.g. a course's tutorial."""
     id: str
     options: tuple[Option, ...]
+
+
+
