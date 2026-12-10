@@ -50,3 +50,14 @@ def overlap_minutes(schedule: list[Option], window_start: int, window_end: int) 
             if overlap > 0 :
                 total += overlap
     return total
+
+def days_off_violated(schedule: list[Option], days_off=()) -> int:
+    days = set()
+    for option in schedule:
+        for slot in option.slots:
+            days.add(slot.day)
+    count = 0
+    for day in days_off:
+        if day in days:
+            count += 1
+    return count

@@ -1,5 +1,5 @@
 from engine.model import TimeSlot, Option
-from engine.scoring import days_used, gap_minutes, minutes_before,minutes_after,overlap_minutes
+from engine.scoring import days_used, gap_minutes, minutes_before,minutes_after,overlap_minutes, days_off_violated
 
 def test_three_days():
     x = Option(id="infi", slots=(TimeSlot(day=0, start=600, end=720),))    # Sun 10-12
@@ -63,4 +63,10 @@ def test_gap_without_breaks_unchanged():
     b = Option(id="b", slots=(TimeSlot(day=0, start=840, end=960),))
     assert gap_minutes([a, b]) == 120
 
-
+def test_days_off_violated():
+    x = Option(id="infi", slots=(TimeSlot(day=0, start=600, end=720),))    # Sun 10-12
+    y = Option(id="linear", slots=(TimeSlot(day=1, start=840, end=960),))  # Mon 14-16
+    z = Option(id="logic", slots=(TimeSlot(day=0, start=960, end=1080),))  # Sun 16-18
+    schedule = [x, y, z]
+    result = days_off_violated(schedule, (0, 4))  # prefer Sun and Thu off
+    assert result == 1
