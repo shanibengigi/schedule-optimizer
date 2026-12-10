@@ -37,7 +37,11 @@ def minutes_before(schedule: list[Option], earliest: int) -> int:
     return total
 
 
-
-
-
-#def minutes_after(schedule: list[Option], latest: int) -> int:
+def minutes_after(schedule: list[Option], latest: int) -> int:
+    total = 0
+    for option in schedule:
+        for slot in option.slots:
+            after = slot.end - max(slot.start, latest) 
+            if after > 0 :
+                total += after
+    return total

@@ -1,5 +1,5 @@
 from engine.model import TimeSlot, Option
-from engine.scoring import days_used, gap_minutes, minutes_before
+from engine.scoring import days_used, gap_minutes, minutes_before,minutes_after
 
 def test_three_days():
     x = Option(id="infi", slots=(TimeSlot(day=0, start=600, end=720),))    # Sun 10-12
@@ -31,3 +31,11 @@ def test_minutes_before():
     schedule = [x,y,z]
     result = minutes_before(schedule, 600)
     assert result == 150
+
+def test_minutes_after():
+    x = Option(id="infi", slots=(TimeSlot(day=0, start=1020, end=1140),))    # Sun 17-19
+    y = Option(id="linear", slots=(TimeSlot(day=0, start=1140, end=1200),))  # Sun 19-20
+    z = Option(id="logic", slots=(TimeSlot(day=1, start=600, end=720),))   # Mon 10-12
+    schedule = [x,y,z]
+    result = minutes_after(schedule, 1080)
+    assert result == 120
