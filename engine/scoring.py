@@ -27,3 +27,17 @@ def gap_minutes(schedule: list[Option]) -> int:
     return free_time
 
 
+def minutes_before(schedule: list[Option], earliest: int) -> int:
+    total = 0
+    for option in schedule:
+        for slot in option.slots:
+            before = min(slot.end, earliest) - slot.start
+            if before > 0 :
+                total += before
+    return total
+
+
+
+
+
+#def minutes_after(schedule: list[Option], latest: int) -> int:
