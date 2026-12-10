@@ -10,8 +10,9 @@ def days_used(schedule: list[Option]) -> int:
     return len(days)
 
 
-def gap_minutes(schedule: list[Option]) -> int:
-    """Return total free minutes between classes on the same day."""
+def gap_minutes(schedule: list[Option], breaks=()) -> int:
+    """Return total free minutes between classes on the same day,
+    not counting time inside preferred breaks."""
     by_day = dict()
     for i in range(5):
         by_day[i] = []
@@ -22,8 +23,15 @@ def gap_minutes(schedule: list[Option]) -> int:
         slots.sort(key=lambda s: s.start)
     free_time = 0
     for slots in by_day.values():
-        for i in range (len(slots)-1):
-            free_time = free_time + (slots[i+1].start- slots[i].end)
+        for i in range(len(slots) - 1):
+            gap_start = slots[i].end
+            gap_end = slots[i+1].start
+            gap = gap_end - gap_start
+            for (b_start, b_end) in breaks:
+                overlap = min(gap_end, b_end) - max(gap_start, b_start)
+                if overlap > 0:
+                    gap -= overlap
+            free_time += gap
     return free_time
 
 

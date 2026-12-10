@@ -31,7 +31,7 @@ def test_overlap_minutes():
     schedule = [x,y,z]
     result = overlap_minutes(schedule,720,780)
     assert result == 90
-    
+
 def test_minutes_before():
     x = Option(id="infi", slots=(TimeSlot(day=0, start=510, end=600),))    # Sun 8:30-10
     y = Option(id="linear", slots=(TimeSlot(day=0, start=540, end=660),))  # Sun 9-11
@@ -48,5 +48,19 @@ def test_minutes_after():
     result = minutes_after(schedule, 1080)
     assert result == 120
 
+def test_gap_fully_inside_break():
+    a = Option(id="a", slots=(TimeSlot(day=0, start=600, end=720),))  # 10-12
+    b = Option(id="b", slots=(TimeSlot(day=0, start=780, end=900),))  # 13-15
+    assert gap_minutes([a, b], [(720, 780)]) == 0
+
+def test_gap_partly_inside_break():
+    a = Option(id="a", slots=(TimeSlot(day=0, start=600, end=720),))  # 10-12
+    b = Option(id="b", slots=(TimeSlot(day=0, start=840, end=960),))  # 14-16
+    assert gap_minutes([a, b], [(720, 780)]) == 60
+
+def test_gap_without_breaks_unchanged():
+    a = Option(id="a", slots=(TimeSlot(day=0, start=600, end=720),))
+    b = Option(id="b", slots=(TimeSlot(day=0, start=840, end=960),))
+    assert gap_minutes([a, b]) == 120
 
 
