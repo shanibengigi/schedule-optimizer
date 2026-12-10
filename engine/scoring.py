@@ -28,20 +28,17 @@ def gap_minutes(schedule: list[Option]) -> int:
 
 
 def minutes_before(schedule: list[Option], earliest: int) -> int:
-    total = 0
-    for option in schedule:
-        for slot in option.slots:
-            before = min(slot.end, earliest) - slot.start
-            if before > 0 :
-                total += before
-    return total
+    return overlap_minutes(schedule, 0, earliest)
 
 
 def minutes_after(schedule: list[Option], latest: int) -> int:
+    return overlap_minutes(schedule, latest, 24*60)
+
+def overlap_minutes(schedule: list[Option], window_start: int, window_end: int) -> int:
     total = 0
     for option in schedule:
         for slot in option.slots:
-            after = slot.end - max(slot.start, latest) 
-            if after > 0 :
-                total += after
+            overlap = min(slot.end, window_end) - max(slot.start, window_start)
+            if overlap > 0 :
+                total += overlap
     return total

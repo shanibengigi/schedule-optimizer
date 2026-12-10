@@ -1,5 +1,5 @@
 from engine.model import TimeSlot, Option
-from engine.scoring import days_used, gap_minutes, minutes_before,minutes_after
+from engine.scoring import days_used, gap_minutes, minutes_before,minutes_after,overlap_minutes
 
 def test_three_days():
     x = Option(id="infi", slots=(TimeSlot(day=0, start=600, end=720),))    # Sun 10-12
@@ -24,6 +24,14 @@ def test_no_gap_back_to_back():
     y = Option(id="linear", slots=(TimeSlot(day=0, start=720, end=840),))  # Sun 12-14
     assert gap_minutes([x, y]) == 0
 
+def test_overlap_minutes():
+    x = Option(id="infi", slots=(TimeSlot(day=0, start=660, end=780),))    # Sun 11-13
+    y = Option(id="linear", slots=(TimeSlot(day=1, start=750, end=840),))  # Mon 12:30-14
+    z = Option(id="logic", slots=(TimeSlot(day=2, start=840, end=960),))   # Tue 14-16
+    schedule = [x,y,z]
+    result = overlap_minutes(schedule,720,780)
+    assert result == 90
+    
 def test_minutes_before():
     x = Option(id="infi", slots=(TimeSlot(day=0, start=510, end=600),))    # Sun 8:30-10
     y = Option(id="linear", slots=(TimeSlot(day=0, start=540, end=660),))  # Sun 9-11
@@ -39,3 +47,6 @@ def test_minutes_after():
     schedule = [x,y,z]
     result = minutes_after(schedule, 1080)
     assert result == 120
+
+
+
