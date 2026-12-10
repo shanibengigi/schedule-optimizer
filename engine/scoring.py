@@ -70,3 +70,33 @@ def preferred_matches(schedule: list[Option], preferred=()) -> int:
                     count += 1
                     break
     return count
+
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Preferences:
+    earliest: int = 0
+    latest: int = 24 * 60
+    breaks: tuple = ()
+    days_off: tuple = ()
+    preferred_tags: tuple = ()
+
+@dataclass(frozen=True)
+class Weights:
+    day: int = 60
+    gap_minute: int = 1
+    early_minute: int = 1
+    late_minute: int = 1
+    day_off_violated: int = 120
+    preferred_match: int = -30
+
+def score(schedule, prefs: Preferences, weights: Weights) -> int:
+    days_cost = days_used(schedule) * weights.day
+    violates_days_cost = days_off_violated(schedule,prefs.days_off) * weights.day_off_violated
+    gap_minute_cost = gap_minutes(schedule,prefs.breaks) * weights.gap_minute
+    early_minute_cost = minutes_before(schedule,prefs.earliest) * weights.early_minute
+    late_minute_cost = minutes_after(schedule,prefs.latest) * weights.late_minute
+    preferred_match_cost = preferred_matches(schedule,prefs.preferred_tags) * weights.preferred_match
+    result = (days_cost + violates_days_cost + gap_minute_cost 
+            + early_minute_cost + late_minute_cost + preferred_match_cost)
+    return result

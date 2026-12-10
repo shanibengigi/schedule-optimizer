@@ -1,5 +1,7 @@
 from engine.model import TimeSlot, Option
-from engine.scoring import days_used, gap_minutes, minutes_before,minutes_after,overlap_minutes, days_off_violated,preferred_matches
+from engine.scoring import (days_used, gap_minutes, minutes_before,
+                            minutes_after,overlap_minutes, days_off_violated,preferred_matches,
+                            Preferences, score ,Weights)
 
 def test_three_days():
     x = Option(id="infi", slots=(TimeSlot(day=0, start=600, end=720),))    # Sun 10-12
@@ -81,3 +83,13 @@ def test_preferred_matches():
     schedule = [x, y, z]
     assert preferred_matches(schedule, ["prof-cohen"]) == 2
     assert preferred_matches(schedule, ["prof-cohen", "prof-levi"]) == 3
+
+    def test_score_combines_everything():
+        infi = Option(id="infi", slots=(TimeSlot(day=0, start=540, end=660),),
+                    tags=frozenset({"prof-cohen"}))                          # Sun 9-11
+        linear = Option(id="linear", slots=(TimeSlot(day=0, start=720, end=840),))  # Sun 12-14
+        logic = Option(id="logic", slots=(TimeSlot(day=1, start=600, end=720),))    # Mon 10-12
+        algebra = Option(id="algebra", slots=(TimeSlot(day=2, start=600, end=720),))  # Tue 10-12
+        schedule = [infi, linear, logic, algebra]
+        prefs = Preferences(earliest=600, preferred_tags=("prof-cohen",))
+        assert score(schedule, prefs, Weights()) == 270
