@@ -1,4 +1,4 @@
-from engine.model import Option
+from engine.model import Option, TimeSlot
 
 
 def options_conflict(a: Option, b: Option) -> bool:
@@ -9,6 +9,13 @@ def options_conflict(a: Option, b: Option) -> bool:
                  return True
     return False
 
+
+def hits_blocked(option: Option, blocked: list[TimeSlot]) -> bool:
+    for slot in option.slots:
+        for block in blocked:
+            if slot.overlaps(block):
+                return True
+    return False
 
 
 def solve(list_of_choices, last_options, mone):

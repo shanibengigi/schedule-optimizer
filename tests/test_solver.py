@@ -1,5 +1,5 @@
 from engine.model import TimeSlot, Option, Choice
-from engine.solver import options_conflict, solve
+from engine.solver import options_conflict, solve, hits_blocked
 
 def test_overlap():
     infi1 = Option(id="infi-tirgul-1", slots=(
@@ -43,3 +43,15 @@ def test_solve_returns_none_when_impossible():
 
     result = solve([infi, linear], [], 0)
     assert result is None
+
+def test_hits_blocked_scholarship_vs_linear_overlaps():
+        scholarship = [TimeSlot(day=1, start=900, end=1020)]
+        linear_A = Option(id="linear-A", slots=(TimeSlot(day=1, start=840, end=960),))
+        result = hits_blocked (linear_A, scholarship)
+        assert result
+
+def test_hits_blocked_scholarship_vs_linear_not_overlaps():
+        scholarship = [TimeSlot(day=2, start=900, end=1020)]
+        linear_A = Option(id="linear-A", slots=(TimeSlot(day=1, start=840, end=960),))
+        result = hits_blocked (linear_A, scholarship)
+        assert not result      
