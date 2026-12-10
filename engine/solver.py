@@ -18,23 +18,25 @@ def hits_blocked(option: Option, blocked: list[TimeSlot]) -> bool:
     return False
 
 
-def solve(list_of_choices, last_options, mone):
+def solve(list_of_choices, last_options, mone, blocked=()):
     if mone == len(list_of_choices):
         return list(last_options)
-
     current = list_of_choices[mone]
     for option in current.options:
         has_conflict = False
+        if hits_blocked(option, blocked):
+                continue
         for last_option in last_options:
             if options_conflict(last_option, option):
                 has_conflict = True
         if has_conflict:
-            continue   
+            continue
         last_options.append(option)
-        result = solve(list_of_choices, last_options, mone + 1)
+        result = solve(list_of_choices, last_options, mone + 1, blocked)
         if result is not None:
             return result   
         last_options.pop()  
     return None   
+
 
 

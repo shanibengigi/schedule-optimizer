@@ -55,3 +55,11 @@ def test_hits_blocked_scholarship_vs_linear_not_overlaps():
         linear_A = Option(id="linear-A", slots=(TimeSlot(day=1, start=840, end=960),))
         result = hits_blocked (linear_A, scholarship)
         assert not result      
+
+def test_solve_skips_blocked_option():
+    scholarship = TimeSlot(day=1, start=900, end=1020)
+    linear_A = Option(id="linear-A", slots=(TimeSlot(day=1, start=840, end=960),))
+    linear_B = Option(id="linear-B", slots=(TimeSlot(day=3, start=600, end=720),))
+    linear = Choice(id="linear", options=(linear_A, linear_B))
+    result = solve([linear], [], 0, [scholarship])
+    assert result == [linear_B]
