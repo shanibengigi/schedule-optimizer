@@ -61,3 +61,12 @@ def days_off_violated(schedule: list[Option], days_off=()) -> int:
         if day in days:
             count += 1
     return count
+
+def preferred_matches(schedule: list[Option], preferred=()) -> int:
+    count = 0
+    for option in schedule:
+            for tag in option.tags:
+                if tag in preferred:
+                    count += 1
+                    break
+    return count

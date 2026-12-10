@@ -19,6 +19,7 @@ class Option:
     """One possible choice, e.g. a specific tutorial group."""
     id: str
     slots: tuple[TimeSlot, ...]
+    tags: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)

@@ -1,5 +1,5 @@
 from engine.model import TimeSlot, Option
-from engine.scoring import days_used, gap_minutes, minutes_before,minutes_after,overlap_minutes, days_off_violated
+from engine.scoring import days_used, gap_minutes, minutes_before,minutes_after,overlap_minutes, days_off_violated,preferred_matches
 
 def test_three_days():
     x = Option(id="infi", slots=(TimeSlot(day=0, start=600, end=720),))    # Sun 10-12
@@ -70,3 +70,14 @@ def test_days_off_violated():
     schedule = [x, y, z]
     result = days_off_violated(schedule, (0, 4))  # prefer Sun and Thu off
     assert result == 1
+
+def test_preferred_matches():
+    x = Option(id="linear-A", slots=(TimeSlot(day=0, start=600, end=720),),
+               tags=frozenset({"prof-cohen"}))
+    y = Option(id="infi-B", slots=(TimeSlot(day=1, start=600, end=720),),
+               tags=frozenset({"prof-levi"}))
+    z = Option(id="logic-A", slots=(TimeSlot(day=2, start=600, end=720),),
+               tags=frozenset({"prof-cohen", "prof-levi"}))
+    schedule = [x, y, z]
+    assert preferred_matches(schedule, ["prof-cohen"]) == 2
+    assert preferred_matches(schedule, ["prof-cohen", "prof-levi"]) == 3
