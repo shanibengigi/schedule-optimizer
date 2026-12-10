@@ -1,5 +1,5 @@
 from engine.model import TimeSlot, Option, Choice
-from engine.solver import options_conflict, solve, hits_blocked
+from engine.solver import options_conflict, solve, hits_blocked, solve_all
 
 def test_overlap():
     infi1 = Option(id="infi-tirgul-1", slots=(
@@ -63,3 +63,12 @@ def test_solve_skips_blocked_option():
     linear = Choice(id="linear", options=(linear_A, linear_B))
     result = solve([linear], [], 0, [scholarship])
     assert result == [linear_B]
+
+def test_solve_all_finds_every_schedule():
+    a = Option(id="infi-A", slots=(TimeSlot(day=0, start=600, end=720),))
+    b = Option(id="infi-B", slots=(TimeSlot(day=1, start=600, end=720),))
+    c = Option(id="linear-C", slots=(TimeSlot(day=2, start=600, end=720),))
+    infi = Choice(id="infi", options=(a, b))
+    linear = Choice(id="linear", options=(c,))
+    result = solve_all([infi, linear], [], 0)
+    assert result == [[a, c], [b, c]]
