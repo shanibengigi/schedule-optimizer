@@ -1,4 +1,5 @@
 from engine.model import TimeSlot, Option, Choice
+import json
 
 def ms_to_minutes(ms: int) -> int:
     return (ms // 1000) // 60
@@ -32,3 +33,8 @@ def course_to_choices(course_number: str, groups: list, semester: int) -> list[C
         choices.append(Choice(id=f"{course_number}-{kind}", options=tuple(options)))
     return choices 
 
+def load_course(path: str, course_number: str, semester: int) -> list[Choice]:
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    groups = list(data.values())[0]
+    return course_to_choices(course_number, groups, semester)

@@ -1,6 +1,6 @@
-from domains.huji import ms_to_minutes,session_to_slot, group_to_option, course_to_choices
+from domains.huji import ms_to_minutes,session_to_slot, group_to_option, course_to_choices, load_course
 from engine.model import TimeSlot, Option, Choice
-
+import json
 
 def test_ms_to_minutes_1():
     result = ms_to_minutes(43200000)
@@ -43,3 +43,15 @@ def test_course_to_choices():
     assert result[0].id == "67109-Lesson"
     assert result[1].id == "67109-Exercise"
     assert len(result[1].options) == 2
+
+def test_load_course(tmp_path):
+    session = {"dayOfWeek": 4, "startTime": 50400000, "endTime": 56700000, "teachers": []}
+    lesson = {"code": "1-03", "period": 1,
+              "studySessionTypeName": {"en": "Lesson"}, "studySessions": [session]}
+    data = {"353874": [lesson]}
+    path = tmp_path / "course.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    result = load_course(str(path), "67109", 1)
+    assert len(result) == 1
+    assert result[0].id == "67109-Lesson"
+    assert result[0].options[0].id == "1-03"
