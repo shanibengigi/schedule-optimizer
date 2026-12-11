@@ -10,8 +10,8 @@ def session_to_slot(session: dict) -> TimeSlot:
     end = ms_to_minutes(session['endTime'])
     return TimeSlot(day,start,end)
 
-def group_to_option(group: dict) -> Option:
-    code = group["code"]
+def group_to_option(course_number: str, group: dict) -> Option:
+    code = f"{course_number}/{group['code']}"
     tags = set()
     slots = []
     for session in group["studySessions"]:
@@ -27,7 +27,7 @@ def course_to_choices(course_number: str, groups: list, semester: int) -> list[C
             kind = group["studySessionTypeName"]["en"]
             if kind not in result:
                 result[kind] = []
-            result[kind].append(group_to_option(group))
+            result[kind].append(group_to_option(course_number,group))
     choices = []
     for kind, options in result.items():
         choices.append(Choice(id=f"{course_number}-{kind}", options=tuple(options)))

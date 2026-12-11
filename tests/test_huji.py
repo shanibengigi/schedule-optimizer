@@ -23,10 +23,10 @@ def test_group_to_option():
              "teachers": [{"name": {"en": "Neriah Ben David"}}]}
         ]
     }
-    result = group_to_option(group)
-    assert result == Option(id="2-01",
-                            slots=(TimeSlot(day=2, start=720, end=825),),
-                            tags=frozenset({"Neriah Ben David"}))
+    result = group_to_option("67109", group)
+    assert result == Option(id="67109/2-01",
+                        slots=(TimeSlot(day=2, start=720, end=825),),
+                        tags=frozenset({"Neriah Ben David"}))
 
 def test_course_to_choices():
     session = {"dayOfWeek": 4, "startTime": 50400000, "endTime": 56700000, "teachers": []}
@@ -54,4 +54,4 @@ def test_load_course(tmp_path):
     result = load_course(str(path), "67109", 1)
     assert len(result) == 1
     assert result[0].id == "67109-Lesson"
-    assert result[0].options[0].id == "1-03"
+    assert result[0].options[0].id == "67109/1-03"
