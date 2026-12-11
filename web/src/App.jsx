@@ -97,7 +97,11 @@ function App() {
               {DAYS.map((name, day) => (
                 <td key={day}>
                   {groupsAt(day, hour).map((option) => (
-                    <div key={option.id}>{option.id}</div>
+                    <div key={option.id}>
+                      <b>{option.id.split("/")[0]}</b>
+                      <div>{option.id.split("/")[1].startsWith("1") ? "Lesson" : "Exercise"}</div>
+                      <small>{option.tags.join(", ")}</small>
+                    </div>
                   ))}
                 </td>
               ))}
