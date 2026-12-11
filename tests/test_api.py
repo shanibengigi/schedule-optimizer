@@ -22,3 +22,4 @@ def test_option_to_dict():
 def test_schedule_requires_courses():
     response = client.get("/schedule?semester=2")
     assert response.status_code == 422
+    
