@@ -12,6 +12,9 @@ function App() {
   const [earliest, setEarliest] = useState(8);
   const [latest, setLatest] = useState(20);
   const [names, setNames] = useState({});
+  const [query, setQuery] = useState("");
+  const [suggestions, setSuggestions] = useState([]);
+
   useEffect(() => {
     courses.split(",").map((c) => c.trim()).forEach((code) => {
       if (code.length === 5 && !(code in names)) {
@@ -21,6 +24,23 @@ function App() {
       }
     });
   }, [courses]);
+
+    useEffect(() => {
+    if (query.length < 2) {
+      setSuggestions([]);
+      return;
+    }
+    fetch(`http://127.0.0.1:8000/search?q=${encodeURIComponent(query)}`)
+      .then((response) => response.json())
+      .then((data) => setSuggestions(data));
+  }, [query]);
+
+  function addCourse(course) {
+    setNames((old) => ({ ...old, [course.code]: course.name }));
+    setCourses(courses ? `${courses},${course.code}` : course.code);
+    setQuery("");
+  }
+
   function toggleDay(day) {
     if (daysOff.includes(day)) {
       setDaysOff(daysOff.filter((d) => d !== day));
@@ -40,6 +60,16 @@ function App() {
 
   const form = (
     <div>
+      <div>
+        <Field placeholder="חיפוש קורס" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <ul>
+          {suggestions.map((course) => (
+            <li key={course.code}>
+              <button onClick={() => addCourse(course)}>{course.code} {course.name}</button>
+            </li>
+          ))}
+        </ul>
+      </div>
       <div>
         <Field value={courses} onChange={(e) => setCourses(e.target.value)} />
         <select value={semester} onChange={(e) => setSemester(e.target.value)}>
