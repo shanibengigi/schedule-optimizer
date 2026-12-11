@@ -1,5 +1,6 @@
 from engine.model import TimeSlot, Option, Choice
 import json
+from urllib.request import urlopen
 
 def ms_to_minutes(ms: int) -> int:
     return (ms // 1000) // 60
@@ -38,3 +39,10 @@ def load_course(path: str, course_number: str, semester: int) -> list[Choice]:
         data = json.load(f)
     groups = list(data.values())[0]
     return course_to_choices(course_number, groups, semester)
+
+def fetch_course(course_id: int, year: int, path: str) -> None:
+    url = f"https://shnaton.huji.ac.il/api/courses/groups-with-sessions?year={year}&courseIds={course_id}"
+    with urlopen(url) as response:
+        text = response.read().decode("utf-8")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
