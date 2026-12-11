@@ -57,9 +57,13 @@ def fetch_course(course_number: str, year: int, path: str) -> None:
     with open(path, "w", encoding="utf-8") as f:
         f.write(text)
 
-def lookup_course_id(course_number: str, year: int) -> int:
+def lookup_course(course_number, year):
     url = f"https://shnaton.huji.ac.il/api/courses/code/{course_number}?year={year}"
     with urlopen(url) as response:
-        text = response.read().decode("utf-8")
-    data = json.loads(text)
-    return data[0]["id"]
+        courses = json.load(response)
+    if not courses:
+        return None
+    return courses[0]
+    
+def lookup_course_id(course_number: str, year: int) -> int:
+    return lookup_course(course_number, year)["id"]
