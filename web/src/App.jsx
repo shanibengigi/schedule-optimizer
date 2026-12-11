@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri"];
 const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
@@ -12,7 +12,15 @@ function App() {
   const [earliest, setEarliest] = useState(8);
   const [latest, setLatest] = useState(20);
   const [names, setNames] = useState({});
-
+  useEffect(() => {
+    courses.split(",").map((c) => c.trim()).forEach((code) => {
+      if (code.length === 5 && !(code in names)) {
+        fetch(`http://127.0.0.1:8000/course/${code}`)
+          .then((response) => response.json())
+          .then((data) => setNames((old) => ({ ...old, [code]: data.name || "לא נמצא" })));
+      }
+    });
+  }, [courses]);
   function toggleDay(day) {
     if (daysOff.includes(day)) {
       setDaysOff(daysOff.filter((d) => d !== day));
@@ -28,11 +36,6 @@ function App() {
     fetch(url)
       .then((response) => response.json())
       .then((data) => setResult(data));
-      courses.split(",").forEach((code) => {
-      fetch(`http://127.0.0.1:8000/course/${code.trim()}`)
-        .then((response) => response.json())
-        .then((data) => setNames((old) => ({ ...old, [data.code]: data.name })));
-    });
   }
 
   const form = (
@@ -44,6 +47,11 @@ function App() {
           <option value="2">Semester B</option>
         </select>
       </div>
+      <ul>
+        {courses.split(",").map((c) => c.trim()).filter((c) => c !== "").map((code) => (
+          <li key={code}>{code}: {names[code] || "..."}</li>
+        ))}
+      </ul>
       <div>
         Days off:
         {DAYS.map((name, day) => (
