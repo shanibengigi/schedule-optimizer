@@ -2,26 +2,61 @@ import { useState } from "react";
 
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri"];
 const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
-const TextBox = "input";
+const Field = "input";
 
 function App() {
   const [result, setResult] = useState(null);
   const [courses, setCourses] = useState("67109,67504");
   const [semester, setSemester] = useState("2");
+  const [daysOff, setDaysOff] = useState([]);
+  const [earliest, setEarliest] = useState(8);
+  const [latest, setLatest] = useState(20);
+
+  function toggleDay(day) {
+    if (daysOff.includes(day)) {
+      setDaysOff(daysOff.filter((d) => d !== day));
+    } else {
+      setDaysOff([...daysOff, day]);
+    }
+  }
 
   function loadSchedule() {
-    fetch(`http://127.0.0.1:8000/schedule?courses=${courses}&semester=${semester}`)
+    const url =
+      `http://127.0.0.1:8000/schedule?courses=${courses}&semester=${semester}` +
+      `&days_off=${daysOff.join(",")}&earliest=${earliest * 60}&latest=${latest * 60}`;
+    fetch(url)
       .then((response) => response.json())
       .then((data) => setResult(data));
   }
 
   const form = (
     <div>
-      <TextBox value={courses} onChange={(e) => setCourses(e.target.value)} />
-      <select value={semester} onChange={(e) => setSemester(e.target.value)}>
-        <option value="1">Semester A</option>
-        <option value="2">Semester B</option>
-      </select>
+      <div>
+        <Field value={courses} onChange={(e) => setCourses(e.target.value)} />
+        <select value={semester} onChange={(e) => setSemester(e.target.value)}>
+          <option value="1">Semester A</option>
+          <option value="2">Semester B</option>
+        </select>
+      </div>
+      <div>
+        Days off:
+        {DAYS.map((name, day) => (
+          <label key={day}>
+            <Field type="checkbox" checked={daysOff.includes(day)} onChange={() => toggleDay(day)} />
+            {name}
+          </label>
+        ))}
+      </div>
+      <div>
+        From
+        <select value={earliest} onChange={(e) => setEarliest(Number(e.target.value))}>
+          {HOURS.map((h) => <option key={h} value={h}>{h}:00</option>)}
+        </select>
+        To
+        <select value={latest} onChange={(e) => setLatest(Number(e.target.value))}>
+          {HOURS.map((h) => <option key={h} value={h}>{h}:00</option>)}
+        </select>
+      </div>
       <button onClick={loadSchedule}>Build schedule</button>
     </div>
   );
