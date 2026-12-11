@@ -3,7 +3,7 @@ from engine.model import Option
 from planner import build_schedule
 from engine.scoring import Preferences
 from fastapi.middleware.cors import CORSMiddleware
-from domains.huji import lookup_course
+from domains.huji import lookup_course,search_courses
 from fastapi import FastAPI, HTTPException
 
 app = FastAPI()
@@ -58,3 +58,7 @@ def course(course_number: str, year: int = 2027):
     if info is None:
         raise HTTPException(status_code=404, detail="Course not found")
     return {"code": info["code"], "name": info["name"]["he"]}
+
+@app.get("/search")
+def search(q: str, year: int = 2027):
+    return search_courses(q, year)

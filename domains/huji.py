@@ -1,6 +1,7 @@
 from engine.model import TimeSlot, Option, Choice
 import json
 from urllib.request import urlopen
+from urllib.request import urlopen, Request
 
 def ms_to_minutes(ms: int) -> int:
     return (ms // 1000) // 60
@@ -67,3 +68,14 @@ def lookup_course(course_number, year):
     
 def lookup_course_id(course_number: str, year: int) -> int:
     return lookup_course(course_number, year)["id"]
+
+def search_courses(query, year):
+    body = json.dumps({"year": year, "q": query}).encode("utf-8")
+    request = Request(
+        "https://shnaton.huji.ac.il/api/courses/search-advanced?include=1",
+        data=body,
+        headers={"Content-Type": "application/json"},
+    )
+    with urlopen(request) as response:
+        courses = json.load(response)
+    return [{"code": c["code"], "name": c["name"]["he"]} for c in courses[:10]]
