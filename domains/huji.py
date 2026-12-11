@@ -18,4 +18,17 @@ def group_to_option(group: dict) -> Option:
         for teacher in session["teachers"]:
             tags.add(teacher["name"]["en"])
     return Option(code, tuple(slots), frozenset(tags))
-    
+
+def course_to_choices(course_number: str, groups: list, semester: int) -> list[Choice]:
+    result = dict()
+    for group in groups:
+        if group['period'] == semester:
+            kind = group["studySessionTypeName"]["en"]
+            if kind not in result:
+                result[kind] = []
+            result[kind].append(group_to_option(group))
+    choices = []
+    for kind, options in result.items():
+        choices.append(Choice(id=f"{course_number}-{kind}", options=tuple(options)))
+    return choices 
+
