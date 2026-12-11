@@ -11,6 +11,7 @@ function App() {
   const [daysOff, setDaysOff] = useState([]);
   const [earliest, setEarliest] = useState(8);
   const [latest, setLatest] = useState(20);
+  const [names, setNames] = useState({});
 
   function toggleDay(day) {
     if (daysOff.includes(day)) {
@@ -27,6 +28,11 @@ function App() {
     fetch(url)
       .then((response) => response.json())
       .then((data) => setResult(data));
+      courses.split(",").forEach((code) => {
+      fetch(`http://127.0.0.1:8000/course/${code.trim()}`)
+        .then((response) => response.json())
+        .then((data) => setNames((old) => ({ ...old, [data.code]: data.name })));
+    });
   }
 
   const form = (
@@ -98,8 +104,7 @@ function App() {
                 <td key={day}>
                   {groupsAt(day, hour).map((option) => (
                     <div key={option.id}>
-                      <b>{option.id.split("/")[0]}</b>
-                      <div>{option.id.split("/")[1].startsWith("1") ? "Lesson" : "Exercise"}</div>
+                      <b>{names[option.id.split("/")[0]] || option.id.split("/")[0]}</b>                      <div>{option.id.split("/")[1].startsWith("1") ? "Lesson" : "Exercise"}</div>
                       <small>{option.tags.join(", ")}</small>
                                             <div><small>{option.slots.find((slot) => slot.day === day).place}</small></div>
                     </div>
