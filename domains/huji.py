@@ -40,9 +40,17 @@ def load_course(path: str, course_number: str, semester: int) -> list[Choice]:
     groups = list(data.values())[0]
     return course_to_choices(course_number, groups, semester)
 
-def fetch_course(course_id: int, year: int, path: str) -> None:
+def fetch_course(course_number: str, year: int, path: str) -> None:
+    course_id = lookup_course_id(course_number, year)
     url = f"https://shnaton.huji.ac.il/api/courses/groups-with-sessions?year={year}&courseIds={course_id}"
     with urlopen(url) as response:
         text = response.read().decode("utf-8")
     with open(path, "w", encoding="utf-8") as f:
         f.write(text)
+
+def lookup_course_id(course_number: str, year: int) -> int:
+    url = f"https://shnaton.huji.ac.il/api/courses/code/{course_number}?year={year}"
+    with urlopen(url) as response:
+        text = response.read().decode("utf-8")
+    data = json.loads(text)
+    return data[0]["id"]
