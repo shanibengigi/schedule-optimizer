@@ -1,18 +1,39 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
+
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri"];
 const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+const TextBox = "input";
 
 function App() {
   const [result, setResult] = useState(null);
+  const [courses, setCourses] = useState("67109,67504");
+  const [semester, setSemester] = useState("2");
 
-  useEffect(() => {
-    fetch("http://127.0.0.1:8000/schedule?courses=67109,67504&semester=2")
+  function loadSchedule() {
+    fetch(`http://127.0.0.1:8000/schedule?courses=${courses}&semester=${semester}`)
       .then((response) => response.json())
       .then((data) => setResult(data));
-  }, []);
+  }
+
+  const form = (
+    <div>
+      <TextBox value={courses} onChange={(e) => setCourses(e.target.value)} />
+      <select value={semester} onChange={(e) => setSemester(e.target.value)}>
+        <option value="1">Semester A</option>
+        <option value="2">Semester B</option>
+      </select>
+      <button onClick={loadSchedule}>Build schedule</button>
+    </div>
+  );
 
   if (!Array.isArray(result)) {
-    return <h1>Loading...</h1>;
+    return (
+      <div>
+        <h1>Schedule Optimizer</h1>
+        {form}
+        {result && <p>{result.error}</p>}
+      </div>
+    );
   }
 
   function groupsAt(day, hour) {
@@ -26,6 +47,7 @@ function App() {
   return (
     <div>
       <h1>Schedule Optimizer</h1>
+      {form}
       <table border="1">
         <thead>
           <tr>
