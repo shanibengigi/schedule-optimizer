@@ -7,6 +7,7 @@ class TimeSlot:
     day: int     # 0 = Sunday ... 4 = Thursday
     start: int   # minutes from midnight, e.g. 10:00 -> 600
     end: int
+    place: str = ""
 
     def overlaps(self, other: "TimeSlot") -> bool:
         return (self.day == other.day

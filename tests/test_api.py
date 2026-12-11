@@ -16,7 +16,7 @@ def test_option_to_dict():
     assert option_to_dict(option) == {
         "id": "67109/1-01",
         "tags": ["Noam Shenwald"],
-        "slots": [{"day": 1, "start": 720, "end": 825}],
+        "slots": [{"day": 1, "start": 720, "end": 825,"place": ""}],
     }
 
 def test_schedule_requires_courses():

@@ -1,4 +1,5 @@
-from domains.huji import ms_to_minutes,session_to_slot, group_to_option, course_to_choices, load_course
+from domains.huji import (ms_to_minutes,session_to_slot,group_to_option, 
+                          course_to_choices, load_course,session_place)
 from engine.model import TimeSlot, Option, Choice
 import json
 
@@ -55,3 +56,11 @@ def test_load_course(tmp_path):
     assert len(result) == 1
     assert result[0].id == "67109-Lesson"
     assert result[0].options[0].id == "67109/1-03"
+    
+def test_session_place():
+    session = {"room": {"name": {"he": "C220"}, "building": {"name": {"he": "הנדסה"}}}}
+    assert session_place(session) == "הנדסה, C220"
+
+
+def test_session_place_no_room():
+    assert session_place({"room": None}) == ""

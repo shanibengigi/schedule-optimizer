@@ -101,6 +101,7 @@ function App() {
                       <b>{option.id.split("/")[0]}</b>
                       <div>{option.id.split("/")[1].startsWith("1") ? "Lesson" : "Exercise"}</div>
                       <small>{option.tags.join(", ")}</small>
+                                            <div><small>{option.slots.find((slot) => slot.day === day).place}</small></div>
                     </div>
                   ))}
                 </td>
