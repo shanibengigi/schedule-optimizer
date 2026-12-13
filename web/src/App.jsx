@@ -40,7 +40,11 @@ function App() {
     setCourses(courses ? `${courses},${course.code}` : course.code);
     setQuery("");
   }
-
+function removeCourse(code){
+  const listCodes = courses.split(",");
+  const kept = listCodes.filter((c) => c !== code);
+  setCourses(kept.join(","));
+}
   function toggleDay(day) {
     if (daysOff.includes(day)) {
       setDaysOff(daysOff.filter((d) => d !== day));
@@ -79,8 +83,7 @@ function App() {
       </div>
       <ul>
         {courses.split(",").map((c) => c.trim()).filter((c) => c !== "").map((code) => (
-          <li key={code}>{code}: {names[code] || "..."}</li>
-        ))}
+      <li key={code}>{code}: {names[code] || "..."} <button onClick={() => removeCourse(code)}>x</button></li>        ))}
       </ul>
       <div>
         Days off:
