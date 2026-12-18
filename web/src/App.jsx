@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 
-const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri"];
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu"];
 const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+const SCALE = 1.6;
 const Field = "input";
 
 function App() {
@@ -140,23 +141,23 @@ function removeCourse(code){
       {form}
       {missing.length > 0 && <p style={{ color: "#b00020" }}>לא שובצו כי לא נלמדים בסמסטר הזה: {missing.map((c) => names[c] || c).join(", ")}</p>}
             <div style={{ display: "flex", marginTop: 16 }}>
-        <div style={{ width: 50, position: "relative", height: HOURS.length * 60 + 30 }}>
+        <div style={{ width: 50, position: "relative",height: HOURS.length * 60 * SCALE + 30 }}>
           {HOURS.map((h, i) => (
-            <div key={h} style={{ position: "absolute", top: 30 + i * 60, fontSize: 12 }}>{h}:00</div>
+            <div key={h} style={{ position: "absolute", top: 30 + i * 60 * SCALE, fontSize: 12 }}>{h}:00</div>
           ))}
         </div>
         {DAYS.map((name, day) => (
-          <div key={day} style={{ flex: 1, position: "relative", borderLeft: "1px solid #ddd", height: HOURS.length * 60 + 30 }}>
+          <div key={day} style={{ flex: 1, position: "relative", borderLeft: "1px solid #ddd", height: HOURS.length * 60 * SCALE + 30 }}>
             <div style={{ textAlign: "center", fontWeight: "bold", height: 30 }}>{name}</div>
             {result.flatMap((option) =>
               option.slots.filter((slot) => slot.day === day).map((slot, i) => (
                 <div key={option.id + i} style={{
                   position: "absolute",
-                  top: 30 + slot.start - HOURS[0] * 60,
-                  height: slot.end - slot.start,
+                  top: 30 + (slot.start - HOURS[0] * 60) * SCALE,
+                  height: (slot.end - slot.start) * SCALE,
                   left: 2, right: 2,
                   background: colorFor(option.id.split("/")[0]),
-                  borderRadius: 6, padding: 4, fontSize: 12,
+                  borderRadius: 6, padding: 4, fontSize: 12, lineHeight: 1.25,
                   overflow: "hidden", boxSizing: "border-box",
                 }}>
                   <b>{names[option.id.split("/")[0]] || option.id.split("/")[0]}</b>
