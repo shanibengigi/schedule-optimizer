@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 
-const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu"];
+const DAYS = ["ראשון", "שני", "שלישי", "רביעי", "חמישי"];
 const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 const SCALE = 1.6;
 const Field = "input";
@@ -89,8 +89,8 @@ function removeCourse(code){
       <div>
         <Field value={courses} onChange={(e) => setCourses(e.target.value)} />
         <select value={semester} onChange={(e) => setSemester(e.target.value)}>
-          <option value="1">Semester A</option>
-          <option value="2">Semester B</option>
+          <option value="1">סמסטר א׳</option>
+          <option value="2">סמסטר ב׳</option>
         </select>
       </div>
       <ul>
@@ -98,32 +98,32 @@ function removeCourse(code){
       <li key={code}>{code}: {names[code] || "..."} <button onClick={() => removeCourse(code)}>x</button></li>        ))}
       </ul>
       <div>
-        Days off:
+        ימי חופש:
         {DAYS.map((name, day) => (
-          <label key={day}>
+          <label key={day} style={{ marginInline: 6 }}>
             <Field type="checkbox" checked={daysOff.includes(day)} onChange={() => toggleDay(day)} />
             {name}
           </label>
         ))}
       </div>
       <div>
-        From
+        משעה
         <select value={earliest} onChange={(e) => setEarliest(Number(e.target.value))}>
           {HOURS.map((h) => <option key={h} value={h}>{h}:00</option>)}
         </select>
-        To
+        עד
         <select value={latest} onChange={(e) => setLatest(Number(e.target.value))}>
           {HOURS.map((h) => <option key={h} value={h}>{h}:00</option>)}
         </select>
       </div>
-      <button onClick={loadSchedule}>Build schedule</button>
+      <button onClick={loadSchedule}>בניית מערכת</button>
     </div>
   );
 
   if (!Array.isArray(result)) {
     return (
       <div>
-        <h1>Schedule Optimizer</h1>
+        <h1>בונה מערכת שעות</h1>
         {form}
         {result && <p>{result.error}</p>}
       </div>
