@@ -161,9 +161,12 @@ function App() {
         {DAYS.map((name, day) => (
           <div key={day} style={{ flex: 1, position: "relative", borderRight: "1px solid #eee", height: HOURS.length * 60 * SCALE + 30 }}>
             <div style={{ textAlign: "center", fontWeight: "bold", height: 30, color: "#4338ca" }}>{name}</div>
+                        {HOURS.map((h, i) => (
+              <div key={"line" + h} style={{ position: "absolute", top: 30 + i * 60 * SCALE, left: 0, right: 0, borderTop: "1px solid #f0f0f5" }} />
+            ))}
             {result.flatMap((option) =>
               option.slots.filter((slot) => slot.day === day).map((slot, i) => (
-                <div key={option.id + i} style={{
+                <div key={option.id + i} title={`${names[option.id.split("/")[0]] || ""}\n${option.kind}\n${option.tags.join(", ")}\n${slot.place}`} style={{
                   position: "absolute",
                   top: 30 + (slot.start - HOURS[0] * 60) * SCALE,
                   height: (slot.end - slot.start) * SCALE,
