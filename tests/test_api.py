@@ -17,6 +17,7 @@ def test_option_to_dict():
         "id": "67109/1-01",
         "tags": ["Noam Shenwald"],
         "slots": [{"day": 1, "start": 720, "end": 825,"place": ""}],
+        "kind": "",
     }
 
 def test_schedule_requires_courses():

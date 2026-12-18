@@ -24,7 +24,7 @@ def option_to_dict(option: Option) -> dict:
     slots = []
     for slot in option.slots:
         slots.append({"day": slot.day, "start": slot.start, "end": slot.end, "place": slot.place})
-    return {"id": option.id, "tags": teachers, "slots": slots}
+    return {"id": option.id, "tags": teachers, "slots": slots, "kind": option.kind}
 
 @app.get("/schedule")
 def schedule(courses: str, semester: int,

@@ -153,7 +153,7 @@ function removeCourse(code){
                   {groupsAt(day, hour).map((option) => (
                     <div key={option.id} style={{ background: colorFor(option.id.split("/")[0]), padding: 4, borderRadius: 6 }}>
                       <b>{names[option.id.split("/")[0]] || option.id.split("/")[0]}</b>                 
-                      <div>{option.id.split("/")[1].startsWith("1") ? "Lesson" : "Exercise"}</div>
+                      <div>{option.kind}</div>
                       <small>{option.tags.join(", ")}</small>
                                             <div><small>{option.slots.find((slot) => slot.day === day).place}</small></div>
                     </div>

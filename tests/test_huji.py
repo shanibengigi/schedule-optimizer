@@ -21,24 +21,25 @@ def test_group_to_option():
         "code": "2-01",
         "studySessions": [
             {"dayOfWeek": 2, "startTime": 43200000, "endTime": 49500000,
-             "teachers": [{"name": {"en": "Neriah Ben David"}}]}
-        ]
+             "teachers": [{"name": {"en": "Neriah Ben David", "he": "נריה בן דוד"}}]}        ],
+        "studySessionTypeName": {"he": "תרגיל"}
     }
     result = group_to_option("67109", group)
     assert result == Option(id="67109/2-01",
                         slots=(TimeSlot(day=2, start=720, end=825),),
-                        tags=frozenset({"Neriah Ben David"}))
+                        tags=frozenset({"נריה בן דוד"}),
+                        kind="תרגיל")
 
 def test_course_to_choices():
     session = {"dayOfWeek": 4, "startTime": 50400000, "endTime": 56700000, "teachers": []}
     lesson = {"code": "1-03", "period": 1,
-              "studySessionTypeName": {"en": "Lesson"}, "studySessions": [session]}
+              "studySessionTypeName": {"en": "Lesson", "he": "הרצאה"}, "studySessions": [session]}
     ex_a = {"code": "2-01", "period": 2,
-            "studySessionTypeName": {"en": "Exercise"}, "studySessions": [session]}
+            "studySessionTypeName": {"en": "Exercise", "he": "תרגיל"}, "studySessions": [session]}
     ex_b = {"code": "2-14", "period": 1,
-            "studySessionTypeName": {"en": "Exercise"}, "studySessions": [session]}
+            "studySessionTypeName": {"en": "Exercise", "he": "תרגיל"}, "studySessions": [session]}
     ex_c = {"code": "2-15", "period": 1,
-            "studySessionTypeName": {"en": "Exercise"}, "studySessions": [session]}
+            "studySessionTypeName": {"en": "Exercise", "he": "תרגיל"}, "studySessions": [session]}
     result = course_to_choices("67109", [lesson, ex_a, ex_b, ex_c], 1)
     assert len(result) == 2
     assert result[0].id == "67109-Lesson"
@@ -48,7 +49,7 @@ def test_course_to_choices():
 def test_load_course(tmp_path):
     session = {"dayOfWeek": 4, "startTime": 50400000, "endTime": 56700000, "teachers": []}
     lesson = {"code": "1-03", "period": 1,
-              "studySessionTypeName": {"en": "Lesson"}, "studySessions": [session]}
+              "studySessionTypeName": {"en": "Lesson", "he": "הרצאה"}, "studySessions": [session]}
     data = {"353874": [lesson]}
     path = tmp_path / "course.json"
     path.write_text(json.dumps(data), encoding="utf-8")

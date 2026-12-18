@@ -21,6 +21,7 @@ class Option:
     id: str
     slots: tuple[TimeSlot, ...]
     tags: frozenset[str] = frozenset()
+    kind: str = ""
 
 
 @dataclass(frozen=True)

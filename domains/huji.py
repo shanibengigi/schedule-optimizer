@@ -28,8 +28,9 @@ def group_to_option(course_number: str, group: dict) -> Option:
     for session in group["studySessions"]:
         slots.append (session_to_slot(session)) 
         for teacher in session["teachers"]:
-            tags.add(teacher["name"]["en"])
-    return Option(code, tuple(slots), frozenset(tags))
+            tags.add(teacher["name"]["he"])
+    kind = group["studySessionTypeName"]["he"]
+    return Option(code, tuple(slots), frozenset(tags), kind)
 
 def course_to_choices(course_number: str, groups: list, semester: int) -> list[Choice]:
     result = dict()
