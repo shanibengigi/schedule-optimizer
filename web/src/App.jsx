@@ -7,6 +7,7 @@ const Field = "input";
 
 function App() {
   const [result, setResult] = useState(null);
+  const [current, setCurrent] = useState(0);
   const [courses, setCourses] = useState("");
   const [semester, setSemester] = useState("1");
   const [daysOff, setDaysOff] = useState([]);
@@ -77,7 +78,10 @@ function App() {
         if (!response.ok) throw new Error("server error");
         return response.json();
       })
-      .then((data) => setResult(data))
+      .then((data) => {
+        setResult(data);
+        setCurrent(0);
+      })
       .catch(() => setResult({ error: "אין חיבור לשנתון. בדוק שאתה מחובר לרשת של האוניברסיטה ושהשרת רץ." }));
   }
 
@@ -141,18 +145,33 @@ function App() {
     );
   }
 
+  const chosen = result[current];
+  const schedule = chosen.options;
+
   const missing = courses
     .split(",")
     .map((c) => c.trim())
     .filter((c) => c !== "")
-    .filter((code) => !result.some((option) => option.id.split("/")[0] === code));
+    .filter((code) => !schedule.some((option) => option.id.split("/")[0] === code));
 
   return (
     <div>
       <h1>בונה מערכת שעות</h1>
       {form}
       {missing.length > 0 && <p className="error">לא שובצו כי לא נלמדים בסמסטר הזה: {missing.map((c) => names[c] || c).join(", ")}</p>}
-      <div className="card" style={{ display: "flex", marginTop: 20 }}>
+
+      <div className="card summary" style={{ marginTop: 20 }}>
+        <button className="arrow" disabled={current === 0} onClick={() => setCurrent(current - 1)}>→</button>
+        <div className="stats">
+          <div><b>מערכת {current + 1} מתוך {result.length}</b></div>
+          <div className="stat"><span>{chosen.days}</span>ימי לימוד</div>
+          <div className="stat"><span>{Math.floor(chosen.gaps / 60)}:{String(chosen.gaps % 60).padStart(2, "0")}</span>שעות חלונות</div>
+          <div className="stat"><span>{chosen.score}</span>ציון (נמוך יותר עדיף)</div>
+        </div>
+        <button className="arrow" disabled={current === result.length - 1} onClick={() => setCurrent(current + 1)}>←</button>
+      </div>
+
+      <div className="card" style={{ display: "flex" }}>
         <div style={{ width: 50, position: "relative", height: HOURS.length * 60 * SCALE + 30 }}>
           {HOURS.map((h, i) => (
             <div key={h} style={{ position: "absolute", top: 30 + i * 60 * SCALE, fontSize: 12, color: "#6b7280" }}>{h}:00</div>
@@ -161,21 +180,23 @@ function App() {
         {DAYS.map((name, day) => (
           <div key={day} style={{ flex: 1, position: "relative", borderRight: "1px solid #eee", height: HOURS.length * 60 * SCALE + 30 }}>
             <div style={{ textAlign: "center", fontWeight: "bold", height: 30, color: "#4338ca" }}>{name}</div>
-                        {HOURS.map((h, i) => (
+            {HOURS.map((h, i) => (
               <div key={"line" + h} style={{ position: "absolute", top: 30 + i * 60 * SCALE, left: 0, right: 0, borderTop: "1px solid #f0f0f5" }} />
             ))}
-            {result.flatMap((option) =>
+            {schedule.flatMap((option) =>
               option.slots.filter((slot) => slot.day === day).map((slot, i) => (
-                <div key={option.id + i} title={`${names[option.id.split("/")[0]] || ""}\n${option.kind}\n${option.tags.join(", ")}\n${slot.place}`} style={{
-                  position: "absolute",
-                  top: 30 + (slot.start - HOURS[0] * 60) * SCALE,
-                  height: (slot.end - slot.start) * SCALE,
-                  left: 3, right: 3,
-                  background: colorFor(option.id.split("/")[0]),
-                  borderRadius: 8, padding: 5, fontSize: 11, lineHeight: 1.25,
-                  overflow: "hidden", boxSizing: "border-box",
-                  boxShadow: "0 2px 6px rgba(0,0,0,0.08)",
-                }}>
+                <div key={option.id + i}
+                  title={`${names[option.id.split("/")[0]] || ""}\n${option.kind}\n${option.tags.join(", ")}\n${slot.place}`}
+                  style={{
+                    position: "absolute",
+                    top: 30 + (slot.start - HOURS[0] * 60) * SCALE,
+                    height: (slot.end - slot.start) * SCALE,
+                    left: 3, right: 3,
+                    background: colorFor(option.id.split("/")[0]),
+                    borderRadius: 8, padding: 5, fontSize: 11, lineHeight: 1.25,
+                    overflow: "hidden", boxSizing: "border-box",
+                    boxShadow: "0 2px 6px rgba(0,0,0,0.08)",
+                  }}>
                   <b>{names[option.id.split("/")[0]] || option.id.split("/")[0]}</b>
                   <div>{option.kind}</div>
                   <div>{option.tags.join(", ")}</div>

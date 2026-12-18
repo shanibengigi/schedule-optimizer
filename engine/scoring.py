@@ -23,15 +23,19 @@ def gap_minutes(schedule: list[Option], breaks=()) -> int:
         slots.sort(key=lambda s: s.start)
     free_time = 0
     for slots in by_day.values():
-        for i in range(len(slots) - 1):
-            gap_start = slots[i].end
-            gap_end = slots[i+1].start
-            gap = gap_end - gap_start
-            for (b_start, b_end) in breaks:
-                overlap = min(gap_end, b_end) - max(gap_start, b_start)
-                if overlap > 0:
-                    gap -= overlap
-            free_time += gap
+        latest_end = None
+        for slot in slots:
+            if latest_end is not None and slot.start > latest_end:
+                gap_start = latest_end
+                gap_end = slot.start
+                gap = gap_end - gap_start
+                for (b_start, b_end) in breaks:
+                    overlap = min(gap_end, b_end) - max(gap_start, b_start)
+                    if overlap > 0:
+                        gap -= overlap
+                free_time += gap
+            if latest_end is None or slot.end > latest_end:
+                latest_end = slot.end
     return free_time
 
 

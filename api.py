@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from engine.model import Option
-from planner import build_schedule
-from engine.scoring import Preferences
+from planner import build_top_schedules
+from engine.scoring import Preferences, Weights, score, days_used, gap_minutes
 from fastapi.middleware.cors import CORSMiddleware
 from domains.huji import lookup_course,search_courses
 from fastapi import FastAPI, HTTPException
@@ -44,12 +44,17 @@ def schedule(courses: str, semester: int,
         tags_final = tuple()
     prefs = Preferences(earliest=earliest, latest=latest,
                     days_off=days_off_final, preferred_tags=tags_final)
-    result = build_schedule(list_of_courses,semester,prefs=prefs)
-    if result is None:
-        return {"error": "No valid schedule"}
+    results = build_top_schedules(list_of_courses, semester, prefs=prefs)
+    if not results:
+        return {"error": "אין מערכת אפשרית: יש קורסים שמתנגשים בכל השילובים."}
     final = []
-    for option in result:
-        final.append(option_to_dict(option))
+    for schedule in results:
+        final.append({
+            "score": score(schedule, prefs, Weights()),
+            "days": days_used(schedule),
+            "gaps": gap_minutes(schedule, prefs.breaks),
+            "options": [option_to_dict(option) for option in schedule],
+        })
     return final
 
 @app.get("/course/{course_number}")
