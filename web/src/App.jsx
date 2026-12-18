@@ -124,7 +124,11 @@ function removeCourse(code){
       </div>
     );
   }
-
+  const missing = courses
+    .split(",")
+    .map((c) => c.trim())
+    .filter((c) => c !== "")
+    .filter((code) => !result.some((option) => option.id.split("/")[0] === code));
   function groupsAt(day, hour) {
     return result.filter((option) =>
       option.slots.some(
@@ -137,6 +141,7 @@ function removeCourse(code){
     <div>
       <h1>Schedule Optimizer</h1>
       {form}
+      {missing.length > 0 && <p style={{ color: "#b00020" }}>לא שובצו כי לא נלמדים בסמסטר הזה: {missing.map((c) => names[c] || c).join(", ")}</p>}
       <table border="1">
         <thead>
           <tr>
