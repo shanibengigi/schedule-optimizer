@@ -36,6 +36,10 @@ function App() {
   }, [query]);
 
   function addCourse(course) {
+    if (courses.split(",").includes(course.code)) {
+      setQuery("");
+      return;
+    }
     setNames((old) => ({ ...old, [course.code]: course.name }));
     setCourses(courses ? `${courses},${course.code}` : course.code);
     setQuery("");
@@ -129,46 +133,42 @@ function removeCourse(code){
     .map((c) => c.trim())
     .filter((c) => c !== "")
     .filter((code) => !result.some((option) => option.id.split("/")[0] === code));
-  function groupsAt(day, hour) {
-    return result.filter((option) =>
-      option.slots.some(
-        (slot) => slot.day === day && slot.start < (hour + 1) * 60 && slot.end > hour * 60
-      )
-    );
-  }
 
   return (
     <div>
       <h1>Schedule Optimizer</h1>
       {form}
       {missing.length > 0 && <p style={{ color: "#b00020" }}>לא שובצו כי לא נלמדים בסמסטר הזה: {missing.map((c) => names[c] || c).join(", ")}</p>}
-      <table border="1">
-        <thead>
-          <tr>
-            <th></th>
-            {DAYS.map((name) => <th key={name}>{name}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {HOURS.map((hour) => (
-            <tr key={hour}>
-              <td>{hour}:00</td>
-              {DAYS.map((name, day) => (
-                <td key={day}>
-                  {groupsAt(day, hour).map((option) => (
-                    <div key={option.id} style={{ background: colorFor(option.id.split("/")[0]), padding: 4, borderRadius: 6 }}>
-                      <b>{names[option.id.split("/")[0]] || option.id.split("/")[0]}</b>                 
-                      <div>{option.kind}</div>
-                      <small>{option.tags.join(", ")}</small>
-                                            <div><small>{option.slots.find((slot) => slot.day === day).place}</small></div>
-                    </div>
-                  ))}
-                </td>
-              ))}
-            </tr>
+            <div style={{ display: "flex", marginTop: 16 }}>
+        <div style={{ width: 50, position: "relative", height: HOURS.length * 60 + 30 }}>
+          {HOURS.map((h, i) => (
+            <div key={h} style={{ position: "absolute", top: 30 + i * 60, fontSize: 12 }}>{h}:00</div>
           ))}
-        </tbody>
-      </table>
+        </div>
+        {DAYS.map((name, day) => (
+          <div key={day} style={{ flex: 1, position: "relative", borderLeft: "1px solid #ddd", height: HOURS.length * 60 + 30 }}>
+            <div style={{ textAlign: "center", fontWeight: "bold", height: 30 }}>{name}</div>
+            {result.flatMap((option) =>
+              option.slots.filter((slot) => slot.day === day).map((slot, i) => (
+                <div key={option.id + i} style={{
+                  position: "absolute",
+                  top: 30 + slot.start - HOURS[0] * 60,
+                  height: slot.end - slot.start,
+                  left: 2, right: 2,
+                  background: colorFor(option.id.split("/")[0]),
+                  borderRadius: 6, padding: 4, fontSize: 12,
+                  overflow: "hidden", boxSizing: "border-box",
+                }}>
+                  <b>{names[option.id.split("/")[0]] || option.id.split("/")[0]}</b>
+                  <div>{option.kind}</div>
+                  <div>{option.tags.join(", ")}</div>
+                  <div>{slot.place}</div>
+                </div>
+              ))
+            )}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
