@@ -33,7 +33,8 @@ function App() {
     }
     fetch(`http://127.0.0.1:8000/search?q=${encodeURIComponent(query)}`)
       .then((response) => response.json())
-      .then((data) => setSuggestions(data));
+      .then((data) => setSuggestions(Array.isArray(data) ? data : []))
+      .catch(() => setSuggestions([]));
   }, [query]);
 
   function addCourse(course) {
@@ -70,8 +71,12 @@ function removeCourse(code){
       `http://127.0.0.1:8000/schedule?courses=${courses}&semester=${semester}` +
       `&days_off=${daysOff.join(",")}&earliest=${earliest * 60}&latest=${latest * 60}`;
     fetch(url)
-      .then((response) => response.json())
-      .then((data) => setResult(data));
+      .then((response) => {
+        if (!response.ok) throw new Error("server error");
+        return response.json();
+      })
+      .then((data) => setResult(data))
+      .catch(() => setResult({ error: "אין חיבור לשנתון. בדוק שאתה מחובר לרשת של האוניברסיטה ושהשרת רץ." }));
   }
 
   const form = (
@@ -98,7 +103,7 @@ function removeCourse(code){
       <li key={code}>{code}: {names[code] || "..."} <button onClick={() => removeCourse(code)}>x</button></li>        ))}
       </ul>
       <div>
-        ימי חופש:
+       העדפה לימי חופש:
         {DAYS.map((name, day) => (
           <label key={day} style={{ marginInline: 6 }}>
             <Field type="checkbox" checked={daysOff.includes(day)} onChange={() => toggleDay(day)} />
