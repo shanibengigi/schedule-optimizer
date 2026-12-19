@@ -4,7 +4,7 @@ const DAYS = ["ראשון", "שני", "שלישי", "רביעי", "חמישי"];
 const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 const SCALE = 1.2;
 const Field = "input";
-
+const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
 function App() {
   const [result, setResult] = useState(null);
   const [current, setCurrent] = useState(0);
@@ -24,7 +24,7 @@ function App() {
   useEffect(() => {
     courses.split(",").map((c) => c.trim()).forEach((code) => {
       if (code.length === 5 && !(code in names)) {
-        fetch(`http://127.0.0.1:8000/course/${code}`)
+        fetch(`${API}/course/${code}`)
           .then((response) => response.json())
           .then((data) => setNames((old) => ({ ...old, [code]: data.name || "לא נמצא" })));
       }
@@ -36,7 +36,7 @@ function App() {
       setSuggestions([]);
       return;
     }
-    fetch(`http://127.0.0.1:8000/search?q=${encodeURIComponent(query)}`)
+    fetch(`${API}/search?q=${encodeURIComponent(query)}`)
       .then((response) => response.json())
       .then((data) => setSuggestions(Array.isArray(data) ? data : []))
       .catch(() => setSuggestions([]));
@@ -83,7 +83,7 @@ function App() {
 
   function loadSchedule() {
     const url =
-      `http://127.0.0.1:8000/schedule?courses=${courses}&semester=${semester}` +
+      `${API}/schedule?courses=${courses}&semester=${semester}` +
       `&days_off=${daysOff.join(",")}&earliest=${earliest * 60}&latest=${latest * 60}` +
       `&blocked=${blocks.map((b) => `${b.day}-${b.from * 60}-${b.to * 60}`).join(";")}`;    fetch(url)
       .then((response) => {

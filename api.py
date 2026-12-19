@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI
 from engine.model import Option, TimeSlot
 from planner import build_top_schedules
@@ -18,7 +19,7 @@ NAMES = {course["code"]: course["name"] for course in CATALOG}
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=os.environ.get("ALLOWED_ORIGINS", "http://localhost:5173").split(","),
     allow_methods=["GET"],
 )
 
