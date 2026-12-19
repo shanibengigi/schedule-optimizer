@@ -16,6 +16,10 @@ function App() {
   const [names, setNames] = useState({});
   const [query, setQuery] = useState("");
   const [suggestions, setSuggestions] = useState([]);
+  const [blocks, setBlocks] = useState([]);
+  const [blockDay, setBlockDay] = useState(0);
+  const [blockFrom, setBlockFrom] = useState(8);
+  const [blockTo, setBlockTo] = useState(10);
 
   useEffect(() => {
     courses.split(",").map((c) => c.trim()).forEach((code) => {
@@ -60,6 +64,14 @@ function App() {
     const hue = (index * 137.5) % 360;
     return `hsl(${hue}, 70%, 85%)`;
   }
+  function addBlock() {
+    if (blockTo <= blockFrom) return;
+    setBlocks([...blocks, { day: blockDay, from: blockFrom, to: blockTo }]);
+  }
+
+  function removeBlock(index) {
+    setBlocks(blocks.filter((b, i) => i !== index));
+  }
 
   function toggleDay(day) {
     if (daysOff.includes(day)) {
@@ -72,8 +84,8 @@ function App() {
   function loadSchedule() {
     const url =
       `http://127.0.0.1:8000/schedule?courses=${courses}&semester=${semester}` +
-      `&days_off=${daysOff.join(",")}&earliest=${earliest * 60}&latest=${latest * 60}`;
-    fetch(url)
+      `&days_off=${daysOff.join(",")}&earliest=${earliest * 60}&latest=${latest * 60}` +
+      `&blocked=${blocks.map((b) => `${b.day}-${b.from * 60}-${b.to * 60}`).join(";")}`;    fetch(url)
       .then((response) => {
         if (!response.ok) throw new Error("server error");
         return response.json();
@@ -129,6 +141,29 @@ function App() {
           <select value={latest} onChange={(e) => setLatest(Number(e.target.value))}>
             {HOURS.map((h) => <option key={h} value={h}>{h}:00</option>)}
           </select>
+        </div>
+                <div className="row">
+          לא לשבץ שיעורים ביום :
+          <select value={blockDay} onChange={(e) => setBlockDay(Number(e.target.value))}>
+            {DAYS.map((name, day) => <option key={day} value={day}>{name}</option>)}
+          </select>
+          משעה
+          <select value={blockFrom} onChange={(e) => setBlockFrom(Number(e.target.value))}>
+            {HOURS.map((h) => <option key={h} value={h}>{h}:00</option>)}
+          </select>
+          עד
+          <select value={blockTo} onChange={(e) => setBlockTo(Number(e.target.value))}>
+            {HOURS.map((h) => <option key={h} value={h}>{h}:00</option>)}
+          </select>
+          <button className="day" onClick={addBlock}>הוספה</button>
+        </div>
+        <div>
+          {blocks.map((b, i) => (
+            <span className="chip" key={i} style={{ background: "#e5e7eb" }}>
+              {DAYS[b.day]} {b.from}:00 עד {b.to}:00
+              <button onClick={() => removeBlock(i)}>✕</button>
+            </span>
+          ))}
         </div>
       </div>
       <button className="primary" onClick={loadSchedule}>בניית מערכת</button>

@@ -26,7 +26,8 @@ def group_to_option(course_number: str, group: dict) -> Option:
     tags = set()
     slots = []
     for session in group["studySessions"]:
-        slots.append (session_to_slot(session)) 
+        if session["startTime"] is not None:
+            slots.append(session_to_slot(session))
         for teacher in session["teachers"]:
             tags.add(teacher["name"]["he"])
     kind = group["studySessionTypeName"]["he"]

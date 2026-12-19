@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from engine.model import Option
+from engine.model import Option, TimeSlot
 from planner import build_top_schedules
 from engine.scoring import Preferences, Weights, score, days_used, gap_minutes
 from fastapi.middleware.cors import CORSMiddleware
@@ -32,7 +32,7 @@ def option_to_dict(option: Option) -> dict:
 @app.get("/schedule")
 def schedule(courses: str, semester: int,
              days_off: str = "", earliest: int = 0,
-             latest: int = 1440, preferred: str = ""):
+             latest: int = 1440, preferred: str = "", blocked: str = ""):
     list_of_courses = courses.split(",")
     if days_off != "":
         days_list = []
@@ -47,9 +47,14 @@ def schedule(courses: str, semester: int,
         tags_final = tuple()
     prefs = Preferences(earliest=earliest, latest=latest,
                     days_off=days_off_final, preferred_tags=tags_final)
-    results = build_top_schedules(list_of_courses, semester, prefs=prefs)
-    if not results:
-        return {"error": "אין מערכת אפשרית: יש קורסים שמתנגשים בכל השילובים."}
+    blocked_slots = []
+    if blocked != "":
+        for part in blocked.split(";"):
+            day, start, end = part.split("-")
+            blocked_slots.append(TimeSlot(int(day), int(start), int(end)))
+        results = build_top_schedules(list_of_courses, semester, prefs=prefs, blocked=tuple(blocked_slots))   
+        if not results:
+            return {"error": "אין מערכת אפשרית: יש קורסים שמתנגשים בכל השילובים."}
     final = []
     for schedule in results:
         final.append({
