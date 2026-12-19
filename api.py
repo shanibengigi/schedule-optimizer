@@ -58,13 +58,14 @@ def schedule(courses: str, semester: int,
         for part in blocked.split(";"):
             day, start, end = part.split("-")
             blocked_slots.append(TimeSlot(int(day), int(start), int(end)))
-        results = build_top_schedules(list_of_courses, semester, prefs=prefs, blocked=tuple(blocked_slots))   
-        if not results:
+    results = build_top_schedules(list_of_courses, semester, prefs=prefs, blocked=tuple(blocked_slots))
+    if not results:
             return {"error": "אין מערכת אפשרית: יש קורסים שמתנגשים בכל השילובים."}
     final = []
     for schedule in results:
         final.append({
-            "score": to_rating(score(schedule, prefs, Weights())),            "days": days_used(schedule),
+            "score": to_rating(score(schedule, prefs, Weights())),
+            "days": days_used(schedule),
             "gaps": gap_minutes(schedule, prefs.breaks),
             "options": [option_to_dict(option) for option in schedule],
         })

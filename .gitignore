@@ -225,3 +225,4 @@ __marimo__/
 .DS_Store
 
 data/
+catalog/faculty_*

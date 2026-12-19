@@ -1,5 +1,9 @@
+import json
 import os
-from domains.huji import fetch_course, load_course
+from domains.huji import fetch_course, load_course, course_to_choices
+
+with open("catalog/sessions.json", encoding="utf-8") as f:
+    SESSIONS = json.load(f)
 from engine.optimizer import best_schedule, top_schedules
 from engine.scoring import Preferences, Weights
 
@@ -7,6 +11,9 @@ from engine.scoring import Preferences, Weights
 def load_choices(course_numbers, semester, year):
     choices = []
     for code in course_numbers:
+        if code in SESSIONS:
+            choices += course_to_choices(code, SESSIONS[code], semester)
+            continue
         path = f"data/{code}.json"
         if not os.path.exists(path):
             fetch_course(code, year, path)
