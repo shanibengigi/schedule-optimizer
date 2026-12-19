@@ -166,7 +166,7 @@ function App() {
           <div><b>מערכת {current + 1} מתוך {result.length}</b></div>
           <div className="stat"><span>{chosen.days}</span>ימי לימוד</div>
           <div className="stat"><span>{Math.floor(chosen.gaps / 60)}:{String(chosen.gaps % 60).padStart(2, "0")}</span>שעות חלונות</div>
-          <div className="stat"><span>{chosen.score}</span>ציון (נמוך יותר עדיף)</div>
+          <div className="stat"><span>{chosen.score}</span>ציון (נמוך זה טוב)</div>
         </div>
         <button className="arrow" disabled={current === result.length - 1} onClick={() => setCurrent(current + 1)}>←</button>
       </div>
