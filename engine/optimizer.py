@@ -16,5 +16,7 @@ def best_schedule(choices, prefs, weights, blocked=()):
 
 def top_schedules(choices, prefs, weights, blocked=(), k=3):
     all_schedules = solve_all(choices, [], 0, blocked, [])
+    if all_schedules == []:
+        all_schedules = solve_all(choices, [], 0, blocked, [], max_conflicts=1)
     ranked = sorted(all_schedules, key=lambda schedule: score(schedule, prefs, weights))
-    return ranked[:k]    
+    return ranked[:k]

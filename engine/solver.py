@@ -38,26 +38,25 @@ def solve(list_of_choices, last_options, mone, blocked=()):
         last_options.pop()  
     return None   
 
-def solve_all(list_of_choices, last_options, mone, blocked=(), results=None):
+def solve_all(list_of_choices, last_options, mone, blocked=(), results=None,
+              max_conflicts=0, conflicts=0):
     if results is None:
-        results = []                                
+        results = []
     if mone == len(list_of_choices):
-        results.append(list(last_options))          
-        return results                                
+        results.append(list(last_options))
+        return results
     current = list_of_choices[mone]
     for option in current.options:
-        has_conflict = False
         if hits_blocked(option, blocked):
             continue
+        new_conflicts = 0
         for last_option in last_options:
             if options_conflict(last_option, option):
-                has_conflict = True
-        if has_conflict:
+                new_conflicts += 1
+        if conflicts + new_conflicts > max_conflicts:
             continue
         last_options.append(option)
-        solve_all(list_of_choices, last_options, mone + 1, blocked, results)   # 3
+        solve_all(list_of_choices, last_options, mone + 1, blocked, results,
+                  max_conflicts, conflicts + new_conflicts)
         last_options.pop()
-    return results                                    
-    
-
-
+    return results

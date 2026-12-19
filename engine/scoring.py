@@ -74,6 +74,17 @@ def preferred_matches(schedule: list[Option], preferred=()) -> int:
                     count += 1
                     break
     return count
+def conflict_minutes(schedule: list[Option]) -> int:
+    total = 0
+    for i in range(len(schedule)):
+        for j in range(i + 1, len(schedule)):
+            for a in schedule[i].slots:
+                for b in schedule[j].slots:
+                    if a.day == b.day:
+                        overlap = min(a.end, b.end) - max(a.start, b.start)
+                        if overlap > 0:
+                            total += overlap
+    return total
 
 from dataclasses import dataclass
 
@@ -93,6 +104,7 @@ class Weights:
     late_minute: int = 1
     day_off_violated: int = 120
     preferred_match: int = -30
+    conflict_minute: int = 10
 
 def score(schedule, prefs: Preferences, weights: Weights) -> int:
     days_cost = days_used(schedule) * weights.day
@@ -101,6 +113,8 @@ def score(schedule, prefs: Preferences, weights: Weights) -> int:
     early_minute_cost = minutes_before(schedule,prefs.earliest) * weights.early_minute
     late_minute_cost = minutes_after(schedule,prefs.latest) * weights.late_minute
     preferred_match_cost = preferred_matches(schedule,prefs.preferred_tags) * weights.preferred_match
-    result = (days_cost + violates_days_cost + gap_minute_cost 
-            + early_minute_cost + late_minute_cost + preferred_match_cost)
+    conflict_cost = conflict_minutes(schedule) * weights.conflict_minute
+    result = (days_cost + violates_days_cost + gap_minute_cost
+            + early_minute_cost + late_minute_cost + preferred_match_cost
+            + conflict_cost)
     return result

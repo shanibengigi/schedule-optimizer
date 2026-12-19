@@ -72,3 +72,10 @@ def test_solve_all_finds_every_schedule():
     linear = Choice(id="linear", options=(c,))
     result = solve_all([infi, linear], [], 0)
     assert result == [[a, c], [b, c]]
+
+def test_solve_all_allows_one_conflict():
+    a = Option("a", (TimeSlot(1, 600, 720),))
+    b = Option("b", (TimeSlot(1, 660, 780),))
+    choices = [Choice("x", (a,)), Choice("y", (b,))]
+    assert solve_all(choices, [], 0) == []
+    assert solve_all(choices, [], 0, max_conflicts=1) == [[a, b]]

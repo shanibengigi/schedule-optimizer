@@ -182,7 +182,28 @@ function App() {
 
   const chosen = result[current];
   const schedule = chosen.options;
+  function sameTimeGroup(slot, option, day) {
+    const others = schedule.filter((other) => other.id !== option.id &&
+      other.slots.some((s) => s.day === day && s.start < slot.end && slot.start < s.end));
+    return [option, ...others].sort((a, b) => a.id.localeCompare(b.id));
+  }
 
+  function leftFor(slot, option, day) {
+    const group = sameTimeGroup(slot, option, day);
+    return `calc(${(100 / group.length) * group.indexOf(option)}% + 3px)`;
+  }
+
+  function widthFor(slot, option, day) {
+    const group = sameTimeGroup(slot, option, day);
+    return `calc(${100 / group.length}% - 6px)`;
+  }
+
+  function isConflict(slot, option, day) {
+    return sameTimeGroup(slot, option, day).length > 1;
+  }
+
+  const hasConflict = schedule.some((option) =>
+    option.slots.some((slot) => isConflict(slot, option, slot.day)));
   const missing = courses
     .split(",")
     .map((c) => c.trim())
@@ -202,6 +223,7 @@ function App() {
           <div className="stat"><span>{chosen.days}</span>ימי לימוד</div>
           <div className="stat"><span>{Math.floor(chosen.gaps / 60)}:{String(chosen.gaps % 60).padStart(2, "0")}</span>שעות חלונות</div>
           <div className="stat"><span>{chosen.score}</span>ציון מתוך 10</div>
+                    {hasConflict && <div className="stat" style={{ color: "#b91c1c", background: "#fef2f2" }}> יש חפיפה⚠️</div>}
         </div>
         <button className="arrow" disabled={current === result.length - 1} onClick={() => setCurrent(current + 1)}>←</button>
       </div>
@@ -226,7 +248,9 @@ function App() {
                     position: "absolute",
                     top: 30 + (slot.start - HOURS[0] * 60) * SCALE,
                     height: (slot.end - slot.start) * SCALE,
-                    left: 3, right: 3,
+                    left: leftFor(slot, option, day),
+                    width: widthFor(slot, option, day),
+                    border: isConflict(slot, option, day) ? "2px solid #ef4444" : "none",
                     background: colorFor(option.id.split("/")[0]),
                     borderRadius: 8, padding: 5, fontSize: 11, lineHeight: 1.25,
                     overflow: "hidden", boxSizing: "border-box",

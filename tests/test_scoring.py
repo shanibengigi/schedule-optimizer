@@ -1,7 +1,7 @@
 from engine.model import TimeSlot, Option
 from engine.scoring import (days_used, gap_minutes, minutes_before,
                             minutes_after,overlap_minutes, days_off_violated,preferred_matches,
-                            Preferences, score ,Weights)
+                            Preferences, score ,Weights,conflict_minutes)
 
 def test_three_days():
     x = Option(id="infi", slots=(TimeSlot(day=0, start=600, end=720),))    # Sun 10-12
@@ -93,3 +93,8 @@ def test_preferred_matches():
         schedule = [infi, linear, logic, algebra]
         prefs = Preferences(earliest=600, preferred_tags=("prof-cohen",))
         assert score(schedule, prefs, Weights()) == 270
+
+def test_conflict_minutes():
+    a = Option("a", (TimeSlot(1, 600, 720),))
+    b = Option("b", (TimeSlot(1, 660, 780),))
+    assert conflict_minutes([a, b]) == 60
