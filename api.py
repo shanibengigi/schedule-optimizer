@@ -6,6 +6,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from domains.huji import lookup_course,search_courses
 from fastapi import FastAPI, HTTPException
 
+def to_rating(score):
+    return round(10 / (1 + score / 1000), 1)
+
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
@@ -50,8 +53,7 @@ def schedule(courses: str, semester: int,
     final = []
     for schedule in results:
         final.append({
-            "score": score(schedule, prefs, Weights()),
-            "days": days_used(schedule),
+            "score": to_rating(score(schedule, prefs, Weights())),            "days": days_used(schedule),
             "gaps": gap_minutes(schedule, prefs.breaks),
             "options": [option_to_dict(option) for option in schedule],
         })
