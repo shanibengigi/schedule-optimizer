@@ -9,6 +9,12 @@ from fastapi import FastAPI, HTTPException
 def to_rating(score):
     return round(10 / (1 + score / 1000), 1)
 
+import json
+
+with open("catalog/courses.json", encoding="utf-8") as f:
+    CATALOG = json.load(f)
+NAMES = {course["code"]: course["name"] for course in CATALOG}
+
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
@@ -66,11 +72,16 @@ def schedule(courses: str, semester: int,
 
 @app.get("/course/{course_number}")
 def course(course_number: str, year: int = 2027):
-    info = lookup_course(course_number, year)
-    if info is None:
+    if course_number not in NAMES:
         raise HTTPException(status_code=404, detail="Course not found")
-    return {"code": info["code"], "name": info["name"]["he"]}
+    return {"code": course_number, "name": NAMES[course_number]}
 
 @app.get("/search")
 def search(q: str, year: int = 2027):
-    return search_courses(q, year)
+    results = []
+    for course in CATALOG:
+        if course["code"].startswith(q) or q in course["name"]:
+            results.append(course)
+        if len(results) == 10:
+            break
+    return results
