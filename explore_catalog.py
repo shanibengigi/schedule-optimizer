@@ -1,26 +1,15 @@
 import json
-from urllib.request import Request, urlopen
-from urllib.error import HTTPError
+from urllib.request import urlopen
 
-def search(q):
-    body = json.dumps({"year": 2027, "q": q}).encode()
-    req = Request("https://shnaton.huji.ac.il/api/courses/search-advanced?include=1",
-                  data=body, headers={"Content-Type": "application/json"})
-    try:
-        data = json.loads(urlopen(req).read())
-        print(repr(q), "->", len(data), "courses")
-    except HTTPError as e:
-        print(repr(q), "-> error:", e.read().decode())
+with open("catalog/faculty_012.json", encoding="utf-8") as f:
+    courses = json.load(f)
 
-def search_body(body):
-    req = Request("https://shnaton.huji.ac.il/api/courses/search-advanced?include=1",
-                  data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
-    try:
-        data = json.loads(urlopen(req).read())
-        print(body, "->", len(data), "courses")
-    except HTTPError as e:
-        print(body, "-> error:", e.read().decode())
-
-faculties = json.loads(urlopen("https://shnaton.huji.ac.il/api/faculties").read())
-print(len(faculties), "faculties")
-print(faculties[0])
+ids = [str(c["id"]) for c in courses[:3]]
+url = ("https://shnaton.huji.ac.il/api/courses/groups-with-sessions?year=2027&courseIds="
+       + ",".join(ids))
+data = json.loads(urlopen(url).read())
+print("asked:", ids)
+print("got:", list(data.keys()))
+for course_id, groups in data.items():
+    sessions = sum(len(g["studySessions"]) for g in groups)
+    print(course_id, "groups:", len(groups), "sessions:", sessions)
