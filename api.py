@@ -16,13 +16,20 @@ import json
 with open("catalog/courses.json", encoding="utf-8") as f:
     CATALOG = json.load(f)
 NAMES = {course["code"]: course["name"] for course in CATALOG}
-
+if os.path.exists("catalog/updated.json"):
+    with open("catalog/updated.json", encoding="utf-8") as f:
+        UPDATED = json.load(f)["updated"]
+else:
+    UPDATED = None
 app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=os.environ.get("ALLOWED_ORIGINS", "http://localhost:5173").split(","),
     allow_methods=["GET"],
 )
+@app.get("/updated")
+def updated():
+    return {"updated": UPDATED}
 
 @app.get("/hello")
 def hello():

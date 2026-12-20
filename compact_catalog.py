@@ -1,5 +1,6 @@
 import json
 import os
+from datetime import date
 
 
 def compact_room(room):
@@ -43,6 +44,8 @@ def main():
         result[code] = [compact_group(g) for g in groups]
     with open("catalog/sessions.json", "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, separators=(",", ":"))
+    with open("catalog/updated.json", "w", encoding="utf-8") as f:
+        json.dump({"updated": date.today().isoformat()}, f)
     print("courses:", len(result))
 
 

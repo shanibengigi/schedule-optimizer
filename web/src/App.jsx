@@ -20,6 +20,15 @@ function App() {
   const [blockDay, setBlockDay] = useState(0);
   const [blockFrom, setBlockFrom] = useState(8);
   const [blockTo, setBlockTo] = useState(10);
+  const [loading, setLoading] = useState(false);
+  const [updated, setUpdated] = useState(null);
+
+  useEffect(() => {
+    fetch(`${API}/updated`)
+      .then((response) => response.json())
+      .then((data) => setUpdated(data.updated))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     courses.split(",").map((c) => c.trim()).forEach((code) => {
@@ -82,6 +91,7 @@ function App() {
   }
 
   function loadSchedule() {
+    setLoading(true);
     const url =
       `${API}/schedule?courses=${courses}&semester=${semester}` +
       `&days_off=${daysOff.join(",")}&earliest=${earliest * 60}&latest=${latest * 60}` +
@@ -94,7 +104,8 @@ function App() {
         setResult(data);
         setCurrent(0);
       })
-      .catch(() => setResult({ error: "אין חיבור לשנתון. בדוק שאתה מחובר לרשת של האוניברסיטה ושהשרת רץ." }));
+      .catch(() => setResult({ error: "אין חיבור לשנתון. בדוק שאתה מחובר לרשת של האוניברסיטה ושהשרת רץ." }))
+      .finally(() => setLoading(false));
   }
 
   const form = (
@@ -166,8 +177,11 @@ function App() {
           ))}
         </div>
       </div>
-      <button className="primary" onClick={loadSchedule}>בניית מערכת</button>
-    </div>
+      <button className="primary" onClick={loadSchedule} disabled={loading}>
+        {loading ? <><span className="spinner"></span> בונה מערכת...</> : "בניית מערכת"}
+      </button>
+      {loading && <p className="hint">בפעם הראשונה אחרי הפסקה זה יכול לקחת עד חצי דקה</p>}
+      {updated && <p className="hint">נתוני הקורסים עודכנו בתאריך {updated.split("-").reverse().join(".")}</p>}    </div>
   );
 
   if (!Array.isArray(result)) {

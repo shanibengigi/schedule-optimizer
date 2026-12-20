@@ -24,3 +24,7 @@ def test_schedule_requires_courses():
     response = client.get("/schedule?semester=2")
     assert response.status_code == 422
     
+def test_updated():
+    response = client.get("/updated")
+    assert response.status_code == 200
+    assert "updated" in response.json()
