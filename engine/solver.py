@@ -60,3 +60,34 @@ def solve_all(list_of_choices, last_options, mone, blocked=(), results=None,
                   max_conflicts, conflicts + new_conflicts)
         last_options.pop()
     return results
+
+def always_conflicting(list_of_choices):
+    pairs = []
+    for i in range(len(list_of_choices)):
+        for j in range(i + 1, len(list_of_choices)):
+            first = list_of_choices[i]
+            second = list_of_choices[j]
+            if not first.options or not second.options:
+                continue
+            every_pair_conflicts = True
+            for option_a in first.options:
+                for option_b in second.options:
+                    if not options_conflict(option_a, option_b):
+                        every_pair_conflicts = False
+            if every_pair_conflicts:
+                pairs.append((first.id, second.id))
+    return pairs
+
+
+def fully_blocked(list_of_choices, blocked):
+    result = []
+    for choice in list_of_choices:
+        if not choice.options:
+            continue
+        all_blocked = True
+        for option in choice.options:
+            if not hits_blocked(option, blocked):
+                all_blocked = False
+        if all_blocked:
+            result.append(choice.id)
+    return result

@@ -1,7 +1,8 @@
 import os
 from fastapi import FastAPI
 from engine.model import Option, TimeSlot
-from planner import build_top_schedules
+from planner import build_top_schedules, load_choices
+from engine.solver import always_conflicting, fully_blocked
 from engine.scoring import Preferences, Weights, score, days_used, gap_minutes
 from fastapi.middleware.cors import CORSMiddleware
 from domains.huji import lookup_course,search_courses
@@ -35,6 +36,24 @@ def option_to_dict(option: Option) -> dict:
     for slot in option.slots:
         slots.append({"day": slot.day, "start": slot.start, "end": slot.end, "place": slot.place})
     return {"id": option.id, "tags": teachers, "slots": slots, "kind": option.kind}
+KINDS = {"Lesson": "הרצאה", "Exercise": "תרגול"}
+
+
+def describe(choice_id):
+    code, kind = choice_id.split("-", 1)
+    return f"{NAMES.get(code, code)} ({KINDS.get(kind, kind)})"
+
+
+def explain_failure(list_of_courses, semester, blocked):
+    choices = load_choices(list_of_courses, semester, 2027)
+    lines = []
+    for first, second in always_conflicting(choices):
+        lines.append(f"{describe(first)} מתנגש תמיד עם {describe(second)}")
+    for choice_id in fully_blocked(choices, blocked):
+        lines.append(f"כל הקבוצות של {describe(choice_id)} נופלות בשעות שחסמת")
+    if not lines:
+        return "אין מערכת אפשרית: יש יותר מדי חפיפות בין הקורסים."
+    return "אין מערכת אפשרית. " + ". ".join(lines) + "."
 
 @app.get("/schedule")
 def schedule(courses: str, semester: int,
@@ -61,7 +80,7 @@ def schedule(courses: str, semester: int,
             blocked_slots.append(TimeSlot(int(day), int(start), int(end)))
     results = build_top_schedules(list_of_courses, semester, prefs=prefs, blocked=tuple(blocked_slots))
     if not results:
-            return {"error": "אין מערכת אפשרית: יש קורסים שמתנגשים בכל השילובים."}
+        return {"error": explain_failure(list_of_courses, semester, tuple(blocked_slots))}
     final = []
     for schedule in results:
         final.append({
