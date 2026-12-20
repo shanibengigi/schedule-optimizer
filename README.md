@@ -19,6 +19,9 @@ Pick your courses, say what matters to you (days off, earliest and latest hours,
 - **Top 3 schedules:** every valid schedule is scored (number of days on campus, gaps between classes, hours outside your preferred window, days-off violations), and the 3 best are shown on a weekly grid.
 - **Honest fallback:** if no conflict-free schedule exists, the app allows up to 3 overlaps, picks the schedules with the least overlap, and shows overlapping classes side by side with a clear warning.
 - **Explains failures:** when no schedule is possible, it tells you which lectures or tutorials always collide with each other, or are fully covered by your blocked times.
+- **Export to calendar:** one click downloads the schedule on screen as an `.ics` file with weekly recurring events for the whole semester, ready for Apple Calendar, Google Calendar or Outlook.
+- **Remembers your choices:** courses and preferences are saved in the browser (`localStorage`), so a refresh never loses your work.
+- **Works on phones:** on small screens the weekly grid scrolls sideways with the hours column pinned, so every class stays readable.
 
 ## Architecture
 
@@ -94,6 +97,8 @@ python3 compact_catalog.py
 ```
 
 Then commit the updated `catalog/` folder. The app shows the date of the last update.
+
+Also update the semester start and end dates in `SEMESTERS` at the top of `web/src/App.jsx`, which the calendar export uses.
 
 ## Tech stack
 
