@@ -271,9 +271,8 @@ function App() {
                     boxShadow: "0 2px 6px rgba(0,0,0,0.08)",
                   }}>
                   <b>{names[option.id.split("/")[0]] || option.id.split("/")[0]}</b>
-                  <div>{option.kind}</div>
-                  <div>{option.tags.join(", ")}</div>
-                  <div>{slot.place}</div>
+                  <div>{option.kind} · {slot.place}</div>
+                  <div style={{ color: "#555" }}>{option.tags.join(", ")}</div>
                 </div>
               ))
             )}

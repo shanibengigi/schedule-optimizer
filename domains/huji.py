@@ -13,7 +13,11 @@ def session_place(session):
     building = room.get("building")
     if building is None:
         return room["name"]["he"]
-    return f'{building["name"]["he"]}, {room["name"]["he"]}'
+    building_name = building["name"]["he"]
+    room_name = room["name"]["he"]
+    if building_name in room_name:
+        return room_name
+    return f"{building_name}, {room_name}"
 
 def session_to_slot(session: dict) -> TimeSlot:
     day = session['dayOfWeek']

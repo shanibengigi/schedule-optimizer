@@ -5,7 +5,7 @@ body {
   color: #1f2937;
   background: linear-gradient(135deg, #eef2ff 0%, #fdf2f8 100%);
 }
-#root { max-width: 1000px; margin: 0 auto; padding: 32px 20px; }
+#root { max-width: 1300px; margin: 0 auto; padding: 32px 20px; }
 h1 {
   text-align: center; font-size: 2.4rem; margin: 0 0 24px;
   background: linear-gradient(90deg, #6366f1, #ec4899);
