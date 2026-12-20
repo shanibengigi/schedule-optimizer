@@ -80,3 +80,19 @@ ul { list-style: none; padding: 0; margin: 0; }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 .hint { text-align: center; color: #6b7280; font-size: 0.9rem; }
+
+.week { display: flex; overflow-x: auto; }
+.hours {
+  position: sticky; right: 0; z-index: 2; flex-shrink: 0; background: white;
+  box-shadow: 24px 0 0 white;
+}
+
+@media (max-width: 600px) {
+  #root { padding: 16px 10px; }
+  h1 { font-size: 1.8rem; margin-bottom: 16px; }
+  .card { padding: 16px; border-radius: 14px; }
+  .summary { gap: 8px; }
+  .stats { justify-content: center; gap: 8px; }
+  .stat { min-width: 70px; padding: 8px 10px; }
+  .day { padding: 8px 12px; }
+}

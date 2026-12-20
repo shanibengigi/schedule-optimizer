@@ -256,14 +256,14 @@ function App() {
         <button className="arrow" disabled={current === result.length - 1} onClick={() => setCurrent(current + 1)}>←</button>
       </div>
 
-      <div className="card" style={{ display: "flex" }}>
-        <div style={{ width: 50, position: "relative", height: HOURS.length * 60 * SCALE + 30 }}>
+      <div className="card week">
+        <div className="hours" style={{ width: 50, height: HOURS.length * 60 * SCALE + 30 }}>
           {HOURS.map((h, i) => (
             <div key={h} style={{ position: "absolute", top: 30 + i * 60 * SCALE, fontSize: 12, color: "#6b7280" }}>{h}:00</div>
           ))}
         </div>
         {DAYS.map((name, day) => (
-          <div key={day} style={{ flex: 1, position: "relative", borderRight: "1px solid #eee", height: HOURS.length * 60 * SCALE + 30 }}>
+          <div key={day} style={{ flex: 1, minWidth: 110, position: "relative", borderRight: "1px solid #eee", height: HOURS.length * 60 * SCALE + 30 }}>
             <div style={{ textAlign: "center", fontWeight: "bold", height: 30, color: "#4338ca" }}>{name}</div>
             {HOURS.map((h, i) => (
               <div key={"line" + h} style={{ position: "absolute", top: 30 + i * 60 * SCALE, left: 0, right: 0, borderTop: "1px solid #f0f0f5" }} />
