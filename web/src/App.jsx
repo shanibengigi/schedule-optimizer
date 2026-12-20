@@ -17,8 +17,8 @@ const SAVED = loadSaved();
 
 
 const SEMESTERS = {
-  "1": { start: "2026-10-18", end: "2027-01-22" },
-  "2": { start: "2027-03-07", end: "2027-06-25" },
+  "1": { start: "2026-10-11", end: "2027-01-15" },
+  "2": { start: "2027-03-07", end: "2027-06-29" },
 };
 
 function pad(number) {
@@ -263,6 +263,15 @@ function App() {
 
   const chosen = result[current];
   const schedule = chosen.options;
+
+  function downloadIcs() {
+    const text = makeIcs(schedule, names, semester);
+    const file = new Blob([text], { type: "text/calendar" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(file);
+    link.download = "schedule.ics";
+    link.click();
+  }
   function sameTimeGroup(slot, option, day) {
     const others = schedule.filter((other) => other.id !== option.id &&
       other.slots.some((s) => s.day === day && s.start < slot.end && slot.start < s.end));
@@ -308,6 +317,7 @@ function App() {
         </div>
         <button className="arrow" disabled={current === result.length - 1} onClick={() => setCurrent(current + 1)}>←</button>
       </div>
+            <button className="primary" style={{ marginBottom: 20 }} onClick={downloadIcs}>📅 הוספה ליומן</button>
 
       <div className="card week">
         <div className="hours" style={{ width: 50, height: HOURS.length * 60 * SCALE + 30 }}>
