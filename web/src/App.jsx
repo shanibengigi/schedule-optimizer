@@ -15,6 +15,59 @@ function loadSaved() {
 
 const SAVED = loadSaved();
 
+
+const SEMESTERS = {
+  "1": { start: "2026-10-18", end: "2027-01-22" },
+  "2": { start: "2027-03-07", end: "2027-06-25" },
+};
+
+function pad(number) {
+  return String(number).padStart(2, "0");
+}
+
+function icsTime(date, minutes) {
+  return `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}` +
+    `T${pad(Math.floor(minutes / 60))}${pad(minutes % 60)}00`;
+}
+
+function firstDay(startText, day) {
+  const date = new Date(startText + "T00:00:00");
+  while (date.getDay() !== day) {
+    date.setDate(date.getDate() + 1);
+  }
+  return date;
+}
+
+function clean(text) {
+  return String(text).replaceAll(",", "\\,").replaceAll(";", "\\;");
+}
+
+function makeIcs(schedule, names, semester) {
+  const { start, end } = SEMESTERS[semester];
+  const until = end.replaceAll("-", "") + "T235959";
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//schedule-optimizer//HE"];
+  schedule.forEach((option) => {
+    const code = option.id.split("/")[0];
+    option.slots.forEach((slot, i) => {
+      const date = firstDay(start, slot.day);
+      lines.push(
+        "BEGIN:VEVENT",
+        `UID:${option.id}-${i}@schedule-optimizer`,
+        `DTSTAMP:${icsTime(new Date(), 0)}Z`,
+        `DTSTART:${icsTime(date, slot.start)}`,
+        `DTEND:${icsTime(date, slot.end)}`,
+        `RRULE:FREQ=WEEKLY;UNTIL=${until}`,
+        `SUMMARY:${clean(names[code] || code)} · ${clean(option.kind)}`,
+        `LOCATION:${clean(slot.place)}`,
+        "END:VEVENT",
+      );
+    });
+  });
+  lines.push("END:VCALENDAR");
+  return lines.join("\r\n");
+}
+
+
 function App() {
   const [result, setResult] = useState(null);
   const [current, setCurrent] = useState(0);
