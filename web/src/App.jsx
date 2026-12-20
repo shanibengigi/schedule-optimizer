@@ -5,18 +5,28 @@ const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 const SCALE = 1.2;
 const Field = "input";
 const API = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+function loadSaved() {
+  try {
+    return JSON.parse(localStorage.getItem("choices")) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+const SAVED = loadSaved();
+
 function App() {
   const [result, setResult] = useState(null);
   const [current, setCurrent] = useState(0);
-  const [courses, setCourses] = useState("");
-  const [semester, setSemester] = useState("1");
-  const [daysOff, setDaysOff] = useState([]);
-  const [earliest, setEarliest] = useState(8);
-  const [latest, setLatest] = useState(20);
-  const [names, setNames] = useState({});
+  const [courses, setCourses] = useState(SAVED.courses ?? "");
+  const [semester, setSemester] = useState(SAVED.semester ?? "1");
+  const [daysOff, setDaysOff] = useState(SAVED.daysOff ?? []);
+  const [earliest, setEarliest] = useState(SAVED.earliest ?? 8);
+  const [latest, setLatest] = useState(SAVED.latest ?? 20);
+  const [names, setNames] = useState(SAVED.names ?? {});
   const [query, setQuery] = useState("");
   const [suggestions, setSuggestions] = useState([]);
-  const [blocks, setBlocks] = useState([]);
+  const [blocks, setBlocks] = useState(SAVED.blocks ?? []);
   const [blockDay, setBlockDay] = useState(0);
   const [blockFrom, setBlockFrom] = useState(8);
   const [blockTo, setBlockTo] = useState(10);
@@ -29,6 +39,10 @@ function App() {
       .then((data) => setUpdated(data.updated))
       .catch(() => {});
   }, []);
+    useEffect(() => {
+    const choices = { courses, semester, daysOff, earliest, latest, blocks, names };
+    localStorage.setItem("choices", JSON.stringify(choices));
+  }, [courses, semester, daysOff, earliest, latest, blocks, names]);
 
   useEffect(() => {
     courses.split(",").map((c) => c.trim()).forEach((code) => {
